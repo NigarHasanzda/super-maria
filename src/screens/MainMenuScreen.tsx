@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ImageBackground, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MenuHero } from '../components/sprite/MenuHero';
 import { GlassButton, GlassIconButton } from '../components/ui/GlassButton';
@@ -16,7 +16,9 @@ export function MainMenuScreen() {
   const totalCoins = useGameStore((s) => s.totalCoins);
 
   return (
-    <ImageBackground source={MENU_BACKGROUND} style={styles.root} resizeMode="cover">
+    <View style={styles.root}>
+      {/* Absolute Image (not ImageBackground): reliably cover-fills on native and web. */}
+      <Image source={MENU_BACKGROUND} style={styles.bgImage} resizeMode="cover" />
       {/* Left: hero standing in the clearing */}
       <View style={[styles.left, { paddingLeft: Math.max(insets.left, 24) }]}>
         <MenuHero scale={6} />
@@ -39,11 +41,13 @@ export function MainMenuScreen() {
         </View>
         <Text style={styles.wallet}>● {totalCoins}</Text>
       </View>
-    </ImageBackground>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  // Explicit 100% size: on web a require()'d image's intrinsic size would win over absoluteFill.
+  bgImage: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   root: { flex: 1, flexDirection: 'row', backgroundColor: colors.treeDark },
   left: { flex: 1, justifyContent: 'flex-end', paddingBottom: '6%' },
   right: { flex: 1, alignItems: 'flex-end', justifyContent: 'center', gap: 18 },

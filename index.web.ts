@@ -3,6 +3,9 @@
  * so CanvasKit (WASM, served from /public) must finish loading BEFORE any
  * module that imports Skia is evaluated. Hence the dynamic import below.
  */
+// Expo's runtime setup installs Metro's async bundle loader (normally pulled
+// in by expo-router/entry), so the dynamic import below can fetch the app bundle.
+import 'expo';
 import { LoadSkiaWeb } from '@shopify/react-native-skia/lib/module/web';
 
 LoadSkiaWeb({ locateFile: (file: string) => `/${file}` })

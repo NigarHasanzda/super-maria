@@ -1,6 +1,5 @@
 import { Canvas, Group } from '@shopify/react-native-skia';
 import { memo } from 'react';
-import { StyleSheet } from 'react-native';
 import { useDerivedValue } from 'react-native-reanimated';
 import type { useGameEngine } from '../../game/hooks/useGameEngine';
 import { HERO_SCALE, HERO_SHEET } from '../../game/sprites/heroSprite';
@@ -25,8 +24,9 @@ export const GameCanvas = memo(function GameCanvas({ engine, width, height }: Pr
 
   const worldTransform = useDerivedValue(() => [{ scale }, { translateX: -r.cameraX.value }]);
 
+  // Plain object style: Skia's web Canvas forwards style to a DOM node, which rejects arrays.
   return (
-    <Canvas style={[StyleSheet.absoluteFill, { width, height }]}>
+    <Canvas style={{ position: 'absolute', top: 0, left: 0, width, height }}>
       <ForestBackdrop
         width={width}
         height={height}

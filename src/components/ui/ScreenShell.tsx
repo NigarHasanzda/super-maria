@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ImageBackground, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../theme/colors';
 import { GlassIconButton } from './GlassButton';
@@ -12,7 +12,8 @@ export function ScreenShell({ title, children }: { title: string; children: Reac
   const router = useRouter();
   const insets = useSafeAreaInsets();
   return (
-    <ImageBackground source={BG} style={styles.root} resizeMode="cover" blurRadius={3}>
+    <View style={styles.root}>
+      <Image source={BG} style={styles.bgImage} resizeMode="cover" blurRadius={3} />
       <View
         style={[
           styles.dim,
@@ -26,11 +27,13 @@ export function ScreenShell({ title, children }: { title: string; children: Reac
         </View>
         <View style={styles.body}>{children}</View>
       </View>
-    </ImageBackground>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  // Explicit 100% size: on web a require()'d image's intrinsic size would win over absoluteFill.
+  bgImage: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   root: { flex: 1, backgroundColor: colors.treeDark },
   dim: { flex: 1, backgroundColor: 'rgba(8, 22, 14, 0.45)', paddingTop: 14 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
