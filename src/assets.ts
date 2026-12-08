@@ -10,6 +10,11 @@ export const IMAGES = {
   heroSheet: require('../assets/sprites/hero.png'),
   /** High-res Maria for menus/UI (crisp when shown large). */
   heroSheetHd: require('../assets/sprites/hero_hd.png'),
+  /** Forest tileset packed by scripts/extract-tileset.py (rects in src/game/tileAtlas.json). */
+  tileAtlas: require('../assets/tiles/atlas.png'),
+  coin: require('../assets/tiles/coin.png'),
+  star: require('../assets/tiles/star.png'),
+  heart: require('../assets/tiles/heart.png'),
 } as const;
 
 export const PRELOAD: number[] = Object.values(IMAGES);

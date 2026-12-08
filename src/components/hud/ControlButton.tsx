@@ -1,17 +1,22 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { GestureDetector, GestureStateManager, useManualGesture } from 'react-native-gesture-handler';
 import type { InputKey } from '../../game/input/input';
-import { colors, ui } from '../../theme/colors';
+import { ui } from '../../theme/colors';
 import type { InputState } from '../../types/game';
 import type { IconName } from '../ui/GlassButton';
+import { HUD, HudGlass } from './HudGlass';
 
 interface Props {
   input: InputState;
   action: InputKey;
   icon: IconName;
+  /** Circle diameter, or the width when `height` is given. */
   size?: number;
+  /** Set for a rounded-rectangle button (D-pad halves). */
+  height?: number;
+  radius?: number;
   accessibilityLabel: string;
 }
 
@@ -26,7 +31,7 @@ interface Props {
  * Writes straight into the shared mutable InputState (runOnJS: the engine
  * runs on the JS thread). Only the pressed visual uses React state.
  */
-export function ControlButton({ input, action, icon, size = ui.controlSize, accessibilityLabel }: Props) {
+export function ControlButton({ input, action, icon, size = ui.controlSize, height, radius, accessibilityLabel }: Props) {
   const [pressed, setPressed] = useState(false);
 
   const set = (value: boolean) => {
@@ -51,34 +56,14 @@ export function ControlButton({ input, action, icon, size = ui.controlSize, acce
     onFinalize: () => set(false),
   });
 
+  const h = height ?? size;
   return (
     <GestureDetector gesture={gesture}>
-      <View
-        accessible
-        accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel}
-        style={[
-          styles.button,
-          { width: size, height: size, borderRadius: size / 2 },
-          pressed && styles.pressed,
-        ]}
-      >
-        <MaterialCommunityIcons name={icon} size={size * 0.5} color={colors.iconOffWhite} />
+      <View accessible accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
+        <HudGlass width={size} height={h} radius={radius ?? h / 2} pressed={pressed}>
+          <MaterialCommunityIcons name={icon} size={Math.min(size, h) * 0.95} color={HUD.icon} />
+        </HudGlass>
       </View>
     </GestureDetector>
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    backgroundColor: colors.glassFill,
-    borderColor: colors.glassBorder,
-    borderWidth: ui.borderWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: {
-    backgroundColor: colors.glassFillPressed,
-    transform: [{ scale: 0.92 }],
-  },
-});

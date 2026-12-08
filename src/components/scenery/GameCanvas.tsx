@@ -35,7 +35,7 @@ export const GameCanvas = memo(function GameCanvas({ engine, width, height }: Pr
         variant={level.background}
       />
       <Group transform={worldTransform}>
-        <LevelRenderer level={level} collected={collected} />
+        <LevelRenderer level={level} collected={collected} clockMs={r.clockMs} />
         <SpriteAnimator
           sheet={engine.sheet}
           scale={engine.sheet.scale}

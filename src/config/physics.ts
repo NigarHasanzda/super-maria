@@ -4,8 +4,15 @@
  */
 export const TILE_SIZE = 32;
 
-/** Vertical tiles visible on screen; the camera scales to fit this. */
-export const VIEW_TILES_HIGH = 12;
+/**
+ * Vertical tiles visible on screen; the camera scales to fit this.
+ * Levels are 12 tiles tall; the 2 extra rows show more soil below the
+ * ground, lifting the play area above the on-screen buttons.
+ */
+export const VIEW_TILES_HIGH = 14;
+
+/** How far below the level bottom the player falls before losing a life (just off screen). */
+export const FALL_DEATH_MARGIN = TILE_SIZE * 3;
 
 export const FIXED_STEP_SEC = 1 / 60;
 /** Clamp for long frames (app resume, GC pause) to avoid the spiral of death. */

@@ -1,4 +1,4 @@
-import { PHYSICS, PLAYER, SCORING, TILE_SIZE } from '../../config/physics';
+import { FALL_DEATH_MARGIN, PHYSICS, PLAYER, SCORING, TILE_SIZE } from '../../config/physics';
 import type { AABB, GameEvent, GameStatus, InputState, Platform, PlayerState, Vec2 } from '../../types/game';
 import { overlaps, SpatialGrid } from './collision';
 import type { LoadedLevel } from './levelLoader';
@@ -186,7 +186,7 @@ export class World {
       p.pos.x = b.x + b.w - p.size.w;
       p.vel.x = 0;
     }
-    if (p.pos.y > b.y + b.h) {
+    if (p.pos.y > b.y + b.h + FALL_DEATH_MARGIN) {
       // Fell out of the world. If we were already hit on the way down
       // (e.g. by water), just respawn: one fall costs one life.
       if (p.invulnerableMs > 0) this.respawn();

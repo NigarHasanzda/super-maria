@@ -1,28 +1,35 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { Image } from 'expo-image';
+import { IMAGES } from '../../assets';
+import { memo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { HudState } from '../../game/hooks/useGameEngine';
 import { PLAYER } from '../../config/physics';
+import type { HudState } from '../../game/hooks/useGameEngine';
 import { useGameStore } from '../../store/useGameStore';
-import { colors } from '../../theme/colors';
+import { numberText } from '../../theme/fonts';
 import type { InputState } from '../../types/game';
-import { GlassIconButton, glassStyle } from '../ui/GlassButton';
+import type { IconName } from '../ui/GlassButton';
 import { ControlButton } from './ControlButton';
+import { HUD, HudGlass } from './HudGlass';
 
 interface Props {
   hud: HudState;
+  levelId: number;
   totalStars: number;
   input: InputState;
   onPause: () => void;
 }
 
 /**
- * Translucent overlay: stats (top-left), sound/pause (top-right),
- * D-pad (bottom-left), jump/down (bottom-right). Swappable for lefties.
+ * In-game overlay:
+ *   top-left  wood-framed glass panel (hearts, coins, stars) with a LEVEL tag
+ *   top-right round glass Pause / Sound buttons
+ *   bottom    ◀ ▶ pill on one side, ▲ jump + ▼ down on the other (swappable)
  * Re-renders only when HUD numbers change, never per frame.
  */
-export const GameHUD = memo(function GameHUD({ hud, totalStars, input, onPause }: Props) {
+export const GameHUD = memo(function GameHUD({ hud, levelId, totalStars, input, onPause }: Props) {
   const insets = useSafeAreaInsets();
   const soundOn = useGameStore((s) => s.settings.sfxEnabled || s.settings.musicEnabled);
   const swap = useGameStore((s) => s.settings.swapControls);
@@ -33,59 +40,83 @@ export const GameHUD = memo(function GameHUD({ hud, totalStars, input, onPause }
   const padL = Math.max(insets.left, 16);
   const padR = Math.max(insets.right, 16);
 
+  const padW = Math.round(base * 1.08);
+  const padH = Math.round(base * 1.0);
   const move = (
-    <View style={styles.cluster}>
-      <ControlButton input={input} action="left" icon="chevron-left" size={base} accessibilityLabel="Move left" />
-      <ControlButton input={input} action="right" icon="chevron-right" size={base} accessibilityLabel="Move right" />
+    <HudGlass width={padW * 2 + 26} height={padH + 18} radius={(padH + 18) / 2.4} style={styles.dpad}>
+      <View style={styles.dpadRow}>
+        <ControlButton input={input} action="left" icon="menu-left" size={padW} height={padH} radius={18} accessibilityLabel="Move left" />
+        <ControlButton input={input} action="right" icon="menu-right" size={padW} height={padH} radius={18} accessibilityLabel="Move right" />
+      </View>
+    </HudGlass>
+  );
+
+  // Jump sits higher and on the outer edge; Down is lower and inward.
+  const jump = Math.round(base * 1.3);
+  const down = Math.round(base * 1.1);
+  const lift = Math.round(base * 0.75);
+  const jumpBtn = (
+    <View style={{ marginBottom: lift }}>
+      <ControlButton input={input} action="jump" icon="menu-up" size={jump} accessibilityLabel="Jump" />
     </View>
   );
+  const downBtn = <ControlButton input={input} action="down" icon="menu-down" size={down} accessibilityLabel="Down" />;
   const actions = (
-    <View style={[styles.cluster, styles.actions]}>
-      <ControlButton input={input} action="down" icon="chevron-down" size={Math.round(base * 0.83)} accessibilityLabel="Down" />
-      <ControlButton input={input} action="jump" icon="chevron-up" size={Math.round(base * 1.17)} accessibilityLabel="Jump" />
+    <View style={styles.actions}>
+      {swap ? jumpBtn : downBtn}
+      {swap ? downBtn : jumpBtn}
     </View>
   );
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      {/* Top-left stats */}
-      <View style={[styles.stats, glassStyle.surface, { left: padL }]} pointerEvents="none">
-        <View style={styles.row}>
-          {Array.from({ length: PLAYER.startLives }, (_, i) => (
-            <MaterialCommunityIcons
-              key={i}
-              name={i < hud.lives ? 'heart' : 'heart-outline'}
-              size={20}
-              color={i < hud.lives ? colors.heart : colors.textMuted}
-            />
-          ))}
+      {/* Top-left: stats panel */}
+      <View style={[styles.statsWrap, { left: padL }]} pointerEvents="none">
+        <View style={styles.woodFrame}>
+          <View style={styles.statsGlass}>
+            <View pointerEvents="none" style={styles.statsGloss} />
+            <View style={styles.row}>
+              {Array.from({ length: PLAYER.startLives }, (_, i) => (
+                <Image
+                  key={i}
+                  source={IMAGES.heart}
+                  style={[styles.heart, i >= hud.lives && styles.heartLost]}
+                  tintColor={i < hud.lives ? undefined : '#3E4A44'}
+                  contentFit="contain"
+                />
+              ))}
+            </View>
+            <View style={styles.row}>
+              <Image source={IMAGES.coin} style={styles.coinIcon} contentFit="contain" />
+              <Text style={styles.statText}>x{hud.coins}</Text>
+            </View>
+            <View style={styles.row}>
+              <Image source={IMAGES.star} style={styles.starIcon} contentFit="contain" />
+              <Text style={styles.statText}>
+                {hud.stars}/{totalStars}
+              </Text>
+            </View>
+          </View>
         </View>
-        <View style={styles.row}>
-          <View style={styles.coinDot} />
-          <Text style={styles.statText}>{hud.coins}</Text>
-        </View>
-        <View style={styles.row}>
-          <MaterialCommunityIcons name="star" size={20} color={colors.star} />
-          <Text style={styles.statText}>
-            {hud.stars}/{totalStars}
-          </Text>
+        <View style={styles.tag}>
+          <View style={styles.tagShine} />
+          <Text style={styles.tagText}>LEVEL 1-{levelId}</Text>
         </View>
       </View>
 
       {/* Top-right */}
       <View style={[styles.topRight, { right: padR }]}>
-        <GlassIconButton
+        <RoundButton icon="pause" onPress={onPause} label="Pause" />
+        <RoundButton
           icon={soundOn ? 'volume-high' : 'volume-off'}
-          size={44}
           onPress={toggleSound}
-          accessibilityLabel={soundOn ? 'Mute sound' : 'Unmute sound'}
+          label={soundOn ? 'Mute sound' : 'Unmute sound'}
         />
-        <GlassIconButton icon="pause" size={44} onPress={onPause} accessibilityLabel="Pause" />
       </View>
 
       {/* Bottom controls */}
       <View
-        style={[styles.bottom, { left: padL, right: padR, bottom: Math.max(insets.bottom, 18), opacity: controlsOpacity }]}
+        style={[styles.bottom, { left: padL, right: padR, bottom: Math.max(insets.bottom, 16), opacity: controlsOpacity }]}
         pointerEvents="box-none"
       >
         {swap ? actions : move}
@@ -95,37 +126,97 @@ export const GameHUD = memo(function GameHUD({ hud, totalStars, input, onPause }
   );
 });
 
-/** Base button diameter per Settings → Button size (Jump is larger, Down smaller). */
-const CONTROL_SIZES = { small: 60, medium: 72, large: 86 } as const;
+function RoundButton({ icon, onPress, label }: { icon: IconName; onPress: () => void; label: string }) {
+  const haptics = useGameStore((s) => s.settings.hapticsEnabled);
+  const [pressed, setPressed] = useState(false);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={8}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      onPress={() => {
+        if (haptics) Haptics.selectionAsync().catch(() => {});
+        onPress();
+      }}
+    >
+      <HudGlass width={54} height={54} radius={27} pressed={pressed}>
+        <MaterialCommunityIcons name={icon} size={28} color={HUD.icon} />
+      </HudGlass>
+    </Pressable>
+  );
+}
+
+/** Base button size per Settings → Button size. */
+const CONTROL_SIZES = { small: 56, medium: 66, large: 78 } as const;
 
 const styles = StyleSheet.create({
-  stats: {
-    position: 'absolute',
-    top: 12,
+  statsWrap: { position: 'absolute', top: 18 },
+  woodFrame: {
+    padding: 4,
+    borderRadius: 30,
+    backgroundColor: HUD.wood,
+    borderWidth: 2,
+    borderColor: HUD.woodDark,
+    borderTopColor: HUD.woodLight,
+  },
+  statsGlass: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 18,
-    paddingHorizontal: 14,
-    height: 40,
-    borderRadius: 20,
-  },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  statText: { color: colors.iconOffWhite, fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  coinDot: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: colors.coin,
+    gap: 22,
+    height: 48,
+    paddingHorizontal: 18,
+    borderRadius: 25,
+    backgroundColor: 'rgba(36, 86, 70, 0.88)',
     borderWidth: 2,
-    borderColor: colors.coinShade,
+    borderColor: HUD.rim,
+    overflow: 'hidden',
   },
-  topRight: { position: 'absolute', top: 10, flexDirection: 'row', gap: 10 },
+  statsGloss: {
+    position: 'absolute',
+    top: 3,
+    left: 14,
+    right: 14,
+    height: 12,
+    borderRadius: 8,
+    backgroundColor: HUD.gloss,
+  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  heart: { width: 28, height: 25 },
+  heartLost: { opacity: 0.7 },
+  coinIcon: { width: 24, height: 27 },
+  starIcon: { width: 28, height: 27 },
+  statText: {
+    color: HUD.text,
+    fontSize: 22,
+    ...numberText,
+    textShadowColor: 'rgba(0,0,0,0.45)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 0,
+  },
+  tag: {
+    position: 'absolute',
+    top: -14,
+    right: 26,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+    borderRadius: 6,
+    backgroundColor: HUD.wood,
+    borderWidth: 2,
+    borderColor: HUD.woodDark,
+    overflow: 'hidden',
+  },
+  tagShine: { position: 'absolute', top: 0, left: 0, right: 0, height: 4, backgroundColor: HUD.woodLight },
+  tagText: { color: HUD.woodText, fontSize: 14, letterSpacing: 1, ...numberText },
+  topRight: { position: 'absolute', top: 14, flexDirection: 'row', gap: 12 },
   bottom: {
     position: 'absolute',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
   },
-  cluster: { flexDirection: 'row', gap: 18, alignItems: 'flex-end' },
-  actions: { gap: 14 },
+  dpad: { alignItems: 'center', justifyContent: 'center' },
+  dpadRow: { flexDirection: 'row', gap: 8 },
+  actions: { flexDirection: 'row', gap: 16, alignItems: 'flex-end' },
 });

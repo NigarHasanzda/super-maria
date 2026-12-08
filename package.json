@@ -34,6 +34,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -44,7 +46,8 @@
     "typecheck": "tsc --noEmit",
     "gen:art": "node scripts/generate-placeholder-art.mjs",
     "postinstall": "setup-skia-web public",
-    "build:web": "setup-skia-web public && expo export -p web"
+    "build:web": "setup-skia-web public && expo export -p web",
+    "lint": "expo lint"
   },
   "private": true,
   "engines": {

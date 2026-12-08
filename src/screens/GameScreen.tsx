@@ -47,7 +47,7 @@ function GameSession({ level }: { level: LevelData }) {
     <View style={styles.root}>
       <GameCanvas engine={engine} width={width} height={height} />
       {hud.status === 'playing' ? (
-        <GameHUD hud={hud} totalStars={engine.level.stars.length} input={engine.input} onPause={engine.pause} />
+        <GameHUD hud={hud} levelId={level.id} totalStars={engine.level.stars.length} input={engine.input} onPause={engine.pause} />
       ) : null}
 
       {hud.status === 'paused' ? <PauseModal onResume={engine.resume} onRestart={restart} onQuit={quit} onSettings={() => setSettingsOpen(true)} /> : null}
