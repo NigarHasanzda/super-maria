@@ -30,7 +30,7 @@ FRAME_GAP = 24  # empty source columns that separate frames in a row
 
 def parse_args():
     p = argparse.ArgumentParser()
-    p.add_argument('input', nargs='?', default=str(ROOT / 'assets/sprites/character-sheet.png'))
+    p.add_argument('input', nargs='?', default=str(ROOT / 'assets/sprites/maria.png'))
     p.add_argument('--height', type=int, default=56, help='standing character height in game px')
     p.add_argument('--bg-max', type=int, default=28, help='max channel value treated as background black')
     return p.parse_args()
@@ -41,23 +41,27 @@ def background_mask(img: Image.Image, bg_max: int) -> bytearray:
     w, h = img.size
     data = img.getdata()
     is_dark = bytearray(1 if max(c[0], c[1], c[2]) <= bg_max else 0 for c in data)
-    bg = bytearray(w * h)
+    # Already-transparent pixels are background wherever they are.
+    bg = bytearray(1 if c[3] < 128 else 0 for c in data)
     q: deque[int] = deque()
+    seeded: set[int] = set()
     for x in range(w):
         for i in (x, (h - 1) * w + x):
-            if is_dark[i] and not bg[i]:
+            if (is_dark[i] or bg[i]) and i not in seeded:
+                seeded.add(i)
                 bg[i] = 1
                 q.append(i)
     for y in range(h):
         for i in (y * w, y * w + w - 1):
-            if is_dark[i] and not bg[i]:
+            if (is_dark[i] or bg[i]) and i not in seeded:
+                seeded.add(i)
                 bg[i] = 1
                 q.append(i)
     while q:
         i = q.popleft()
         x, y = i % w, i // w
         for n, ok in ((i - 1, x > 0), (i + 1, x < w - 1), (i - w, y > 0), (i + w, y < h - 1)):
-            if ok and is_dark[n] and not bg[n]:
+            if ok and is_dark[n] and not bg[n]:  # flood through dark pixels only
                 bg[n] = 1
                 q.append(n)
     return bg

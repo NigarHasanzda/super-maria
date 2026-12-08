@@ -30,8 +30,8 @@ export const PHYSICS = {
 
 export const PLAYER = {
   startLives: 3,
-  /** Hitbox in px (sprite is 48×48 drawn, hitbox is narrower). */
-  hitbox: { w: 22, h: 40 },
+  /** Hitbox in px: sprite is ~56px tall; hitbox is a bit narrower/shorter for forgiving collisions. */
+  hitbox: { w: 22, h: 50 },
 } as const;
 
 export const SCORING = {

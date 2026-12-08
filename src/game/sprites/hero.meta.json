@@ -1,8 +1,12 @@
 {
-  "frameWidth": 24,
-  "frameHeight": 24,
-  "sheetWidth": 144,
-  "sheetHeight": 72,
-  "rows": [4, 6, 4],
-  "scale": 2
+  "frameWidth": 48,
+  "frameHeight": 58,
+  "sheetWidth": 288,
+  "sheetHeight": 174,
+  "rows": [
+    4,
+    6,
+    4
+  ],
+  "scale": 1
 }
