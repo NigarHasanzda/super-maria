@@ -42,7 +42,15 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
+      "output": "single",
       "favicon": "./assets/favicon.png",
+      "name": "Super Maria",
+      "shortName": "Super Maria",
+      "lang": "en",
+      "description": "A pixel-art forest platformer.",
+      "themeColor": "#0E1F14",
+      "backgroundColor": "#0E1F14",
+      "display": "fullscreen",
       "orientation": "landscape"
     },
     "plugins": [

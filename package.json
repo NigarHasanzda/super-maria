@@ -43,7 +43,11 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "gen:art": "node scripts/generate-placeholder-art.mjs",
-    "postinstall": "setup-skia-web public"
+    "postinstall": "setup-skia-web public",
+    "build:web": "setup-skia-web public && expo export -p web"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
 }
