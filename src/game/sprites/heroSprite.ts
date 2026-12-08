@@ -1,4 +1,5 @@
 import type { AnimationState } from '../../types/game';
+import meta from './hero.meta.json';
 
 /**
  * Describes one animation strip inside a sprite sheet.
@@ -24,18 +25,23 @@ export interface SpriteSheetDef {
 /** Numeric ids so animation state can live in a SharedValue<number>. */
 export const ANIM_ID: Record<AnimationState, number> = { idle: 0, run: 1, jump: 2 };
 
+/**
+ * Frame geometry comes from hero.meta.json, written by
+ * scripts/import-sprite-sheet.py, so swapping the character art needs no
+ * code changes. Timing (fps/loop) is gameplay feel and lives here.
+ */
 export const HERO_SHEET: SpriteSheetDef = {
   source: require('../../../assets/sprites/hero.png'),
-  sheetWidth: 144,
-  sheetHeight: 72,
-  frameWidth: 24,
-  frameHeight: 24,
+  sheetWidth: meta.sheetWidth,
+  sheetHeight: meta.sheetHeight,
+  frameWidth: meta.frameWidth,
+  frameHeight: meta.frameHeight,
   animations: [
-    { row: 0, frames: 4, fps: 5, loop: true }, // idle
-    { row: 1, frames: 6, fps: 12, loop: true }, // run
-    { row: 2, frames: 4, fps: 10, loop: false }, // jump
+    { row: 0, frames: meta.rows[0], fps: 5, loop: true }, // idle
+    { row: 1, frames: meta.rows[1], fps: 12, loop: true }, // run
+    { row: 2, frames: meta.rows[2], fps: 10, loop: false }, // jump
   ],
 };
 
-/** On-screen pixels per sprite pixel (24px frame → 48 world px). */
-export const HERO_SCALE = 2;
+/** World px per sprite px. */
+export const HERO_SCALE = meta.scale;

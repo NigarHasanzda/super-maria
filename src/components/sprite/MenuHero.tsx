@@ -7,7 +7,9 @@ import { SpriteAnimator } from './SpriteAnimator';
  * The hero idling on the main menu. Same SpriteAnimator as gameplay, but
  * the clock is driven by a UI-thread frame callback (no game loop needed).
  */
-export function MenuHero({ scale = 6 }: { scale?: number }) {
+export function MenuHero({ height = 150 }: { height?: number }) {
+  // Size by on-screen height so any sheet resolution looks the same.
+  const scale = height / HERO_SHEET.frameHeight;
   const zero = useSharedValue(0);
   const facing = useSharedValue(1);
   const animId = useSharedValue(ANIM_ID.idle);

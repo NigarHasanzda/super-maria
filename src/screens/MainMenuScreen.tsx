@@ -22,7 +22,7 @@ export function MainMenuScreen() {
       {/* Left: hero standing in the clearing */}
       <View style={[styles.left, { paddingLeft: Math.max(insets.left, 24) }]}>
         {/* Offset into the clearing (in front of the path, not the tree trunk). */}
-        <MenuHero scale={6} />
+        <MenuHero height={150} />
       </View>
 
       {/* Right: minimal menu */}
