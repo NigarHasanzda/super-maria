@@ -3,7 +3,7 @@ import * as ScreenOrientation from 'expo-screen-orientation';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -18,7 +18,6 @@ import { colors } from '../theme/colors';
  */
 export default function RootLayout() {
   const hydrated = useGameStore(selectHydrated);
-  const skiaReady = useSkiaWeb();
   const settings = useGameStore((s) => s.settings);
 
   useEffect(() => {
@@ -38,7 +37,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <StatusBar hidden />
-        {hydrated && skiaReady ? (
+        {hydrated ? (
           <Stack
             screenOptions={{
               headerShown: false,
@@ -56,22 +55,6 @@ export default function RootLayout() {
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
-}
-
-/**
- * Skia on web runs on CanvasKit (WASM, served from /public). Native needs
- * nothing, so this resolves immediately there.
- */
-function useSkiaWeb(): boolean {
-  const [ready, setReady] = useState(Platform.OS !== 'web');
-  useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    import('@shopify/react-native-skia/lib/module/web')
-      .then(({ LoadSkiaWeb }) => LoadSkiaWeb({ locateFile: (file: string) => `/${file}` }))
-      .then(() => setReady(true))
-      .catch((e: unknown) => console.error('Failed to load CanvasKit', e));
-  }, []);
-  return ready;
 }
 
 const styles = StyleSheet.create({
