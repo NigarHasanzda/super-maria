@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": 1,
+  "name": "Mossy Trail",
+  "size": { "w": 80, "h": 12 },
+  "background": "forest-day",
+  "spawn": { "x": 2, "y": 9 },
+  "goal": { "x": 76, "y": 9 },
+  "parTimeSec": 60,
+  "platforms": [
+    { "id": "g1", "kind": "ground", "x": 0, "y": 10, "w": 22, "h": 2 },
+    { "id": "g2", "kind": "ground", "x": 25, "y": 10, "w": 18, "h": 2 },
+    { "id": "g3", "kind": "ground", "x": 46, "y": 10, "w": 34, "h": 2 },
+    { "id": "w1", "kind": "wood", "x": 8, "y": 7, "w": 4, "h": 0.5, "oneWay": true },
+    { "id": "w2", "kind": "wood", "x": 14, "y": 5, "w": 3, "h": 0.5, "oneWay": true },
+    { "id": "w3", "kind": "wood", "x": 28, "y": 7, "w": 3, "h": 0.5, "oneWay": true },
+    { "id": "w4", "kind": "wood", "x": 38, "y": 6, "w": 4, "h": 0.5, "oneWay": true },
+    { "id": "w5", "kind": "wood", "x": 43, "y": 7, "w": 3, "h": 0.5, "oneWay": true },
+    { "id": "s1", "kind": "stone", "x": 55, "y": 9, "w": 2, "h": 1 },
+    { "id": "s2", "kind": "stone", "x": 57, "y": 8, "w": 2, "h": 2 },
+    { "id": "s3", "kind": "stone", "x": 59, "y": 7, "w": 2, "h": 3 },
+    { "id": "gr1", "kind": "grass", "x": 66, "y": 6, "w": 5, "h": 1 }
+  ],
+  "coins": [
+    { "id": "c1", "x": 5, "y": 9 },
+    { "id": "c2", "x": 6, "y": 9 },
+    { "id": "c3", "x": 9, "y": 6 },
+    { "id": "c4", "x": 10, "y": 6 },
+    { "id": "c5", "x": 11, "y": 6 },
+    { "id": "c6", "x": 23, "y": 7 },
+    { "id": "c7", "x": 29, "y": 6 },
+    { "id": "c8", "x": 33, "y": 7 },
+    { "id": "c9", "x": 34, "y": 7 },
+    { "id": "c10", "x": 44, "y": 6 },
+    { "id": "c11", "x": 50, "y": 9 },
+    { "id": "c12", "x": 51, "y": 9 },
+    { "id": "c13", "x": 67, "y": 5 },
+    { "id": "c14", "x": 68, "y": 5 },
+    { "id": "c15", "x": 69, "y": 5 }
+  ],
+  "stars": [
+    { "id": "st1", "x": 15, "y": 3 },
+    { "id": "st2", "x": 40, "y": 4 },
+    { "id": "st3", "x": 60, "y": 5 }
+  ],
+  "hazards": [
+    { "id": "h1", "kind": "water", "x": 22, "y": 11.25, "w": 3, "h": 0.75 },
+    { "id": "h2", "kind": "spikes", "x": 33, "y": 9.5, "w": 2, "h": 0.5 },
+    { "id": "h3", "kind": "thorns", "x": 63, "y": 9.5, "w": 1, "h": 0.5 }
+  ]
+}

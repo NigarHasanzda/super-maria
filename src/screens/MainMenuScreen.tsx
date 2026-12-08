@@ -1,0 +1,62 @@
+import { useRouter } from 'expo-router';
+import { ImageBackground, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MenuHero } from '../components/sprite/MenuHero';
+import { GlassButton, GlassIconButton } from '../components/ui/GlassButton';
+import { useGameStore } from '../store/useGameStore';
+import { colors } from '../theme/colors';
+
+/** Drop the final menu art here; any landscape image works (cover-scaled). */
+const MENU_BACKGROUND = require('../../assets/backgrounds/menu-forest.png');
+
+export function MainMenuScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const nextLevel = useGameStore((s) => s.highestUnlockedLevel);
+  const totalCoins = useGameStore((s) => s.totalCoins);
+
+  return (
+    <ImageBackground source={MENU_BACKGROUND} style={styles.root} resizeMode="cover">
+      {/* Left: hero standing in the clearing */}
+      <View style={[styles.left, { paddingLeft: Math.max(insets.left, 24) }]}>
+        <MenuHero scale={6} />
+      </View>
+
+      {/* Right: minimal menu */}
+      <View style={[styles.right, { paddingRight: Math.max(insets.right, 32) }]}>
+        <Text style={styles.title}>SUPER MARIA</Text>
+        <GlassButton
+          label="PLAY"
+          icon="play"
+          style={styles.play}
+          onPress={() => router.push({ pathname: '/game/[levelId]', params: { levelId: String(nextLevel) } })}
+          accessibilityLabel={`Play level ${nextLevel}`}
+        />
+        <View style={styles.iconRow}>
+          <GlassIconButton icon="view-grid-outline" onPress={() => router.push('/levels')} accessibilityLabel="Levels" />
+          <GlassIconButton icon="trophy-outline" onPress={() => router.push('/scores')} accessibilityLabel="High scores" />
+          <GlassIconButton icon="cog-outline" onPress={() => router.push('/settings')} accessibilityLabel="Settings" />
+        </View>
+        <Text style={styles.wallet}>● {totalCoins}</Text>
+      </View>
+    </ImageBackground>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, flexDirection: 'row', backgroundColor: colors.treeDark },
+  left: { flex: 1, justifyContent: 'flex-end', paddingBottom: '6%' },
+  right: { flex: 1, alignItems: 'flex-end', justifyContent: 'center', gap: 18 },
+  title: {
+    color: colors.iconOffWhite,
+    fontSize: 36,
+    fontWeight: '900',
+    letterSpacing: 4,
+    textShadowColor: 'rgba(10, 30, 18, 0.7)',
+    textShadowOffset: { width: 0, height: 3 },
+    textShadowRadius: 0,
+  },
+  play: { width: 236 },
+  iconRow: { flexDirection: 'row', gap: 40, width: 236, justifyContent: 'center' },
+  wallet: { color: colors.textMuted, fontSize: 14, fontWeight: '700', width: 236, textAlign: 'center' },
+});
