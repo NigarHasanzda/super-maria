@@ -7,7 +7,7 @@ import { useGameStore } from '../store/useGameStore';
 import { colors } from '../theme/colors';
 
 /** Drop the final menu art here; any landscape image works (cover-scaled). */
-const MENU_BACKGROUND = require('../../assets/backgrounds/menu-forest.png');
+const MENU_BACKGROUND = require('../../assets/backgrounds/new-bg.png');
 
 export function MainMenuScreen() {
   const router = useRouter();
@@ -21,6 +21,7 @@ export function MainMenuScreen() {
       <Image source={MENU_BACKGROUND} style={styles.bgImage} resizeMode="cover" />
       {/* Left: hero standing in the clearing */}
       <View style={[styles.left, { paddingLeft: Math.max(insets.left, 24) }]}>
+        {/* Offset into the clearing (in front of the path, not the tree trunk). */}
         <MenuHero scale={6} />
       </View>
 
@@ -49,16 +50,17 @@ const styles = StyleSheet.create({
   // Explicit 100% size: on web a require()'d image's intrinsic size would win over absoluteFill.
   bgImage: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   root: { flex: 1, flexDirection: 'row', backgroundColor: colors.treeDark },
-  left: { flex: 1, justifyContent: 'flex-end', paddingBottom: '6%' },
+  left: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', paddingBottom: '3%' },
   right: { flex: 1, alignItems: 'flex-end', justifyContent: 'center', gap: 18 },
   title: {
     color: colors.iconOffWhite,
     fontSize: 36,
     fontWeight: '900',
     letterSpacing: 4,
-    textShadowColor: 'rgba(10, 30, 18, 0.7)',
-    textShadowOffset: { width: 0, height: 3 },
-    textShadowRadius: 0,
+    // Dark halo keeps the title readable over the bright sky in the art.
+    textShadowColor: 'rgba(10, 30, 18, 0.85)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 10,
   },
   play: { width: 236 },
   iconRow: { flexDirection: 'row', gap: 40, width: 236, justifyContent: 'center' },

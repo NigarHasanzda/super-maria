@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../theme/colors';
 import { GlassIconButton } from './GlassButton';
 
-const BG = require('../../../assets/backgrounds/menu-forest.png');
+const BG = require('../../../assets/backgrounds/new-bg.png');
 
 /** Common frame for secondary menu screens: dimmed forest, back button, title. */
 export function ScreenShell({ title, children }: { title: string; children: ReactNode }) {

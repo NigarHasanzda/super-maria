@@ -87,6 +87,6 @@ In development, `validateLevel()` throws on duplicate ids, missing sizes or an o
 
 ## Art
 
-- **Menu background:** save your image as `assets/backgrounds/menu-forest.png`. It's cover-scaled, so any landscape size works.
+- **Menu background:** save your image as `assets/backgrounds/new-bg.png`. It's cover-scaled, so any landscape size works.
 - **Hero:** `assets/sprites/hero.png` is a 6×3 grid of 24×24 frames: row 0 is idle (4 frames), row 1 run (6), row 2 jump (4). If the layout changes, update `src/game/sprites/heroSprite.ts`.
 - **Placeholders:** `npm run gen:art` regenerates the placeholder hero and SFX. It never overwrites an existing menu background.

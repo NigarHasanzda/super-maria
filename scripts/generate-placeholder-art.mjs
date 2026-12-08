@@ -190,7 +190,7 @@ console.log(`wrote ${spritePath} (${W}×${H}, frame ${FRAME}px)`);
 
 // ------------------------------------------- Menu background (placeholder)
 // Only written if missing: drop your real art at this path to replace it.
-const bgPath = join(root, 'assets/backgrounds/menu-forest.png');
+const bgPath = join(root, 'assets/backgrounds/new-bg.png');
 if (!existsSync(bgPath)) {
   const BW = 320;
   const BH = 180;
