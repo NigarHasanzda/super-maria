@@ -1,6 +1,7 @@
 import { NavigationBar } from 'expo-navigation-bar';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { useAssets } from 'expo-asset';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -13,6 +14,7 @@ import { PRELOAD } from '../assets';
 import { AudioManager } from '../audio/AudioManager';
 import { selectHydrated, useGameStore } from '../store/useGameStore';
 import { colors } from '../theme/colors';
+import { FONT_ASSETS } from '../theme/fonts';
 
 // Keep the native splash up until saves + images are ready (no late pop-in).
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -26,8 +28,9 @@ export default function RootLayout() {
   const hydrated = useGameStore(selectHydrated);
   const settings = useGameStore((s) => s.settings);
   const [assets, assetError] = useAssets(PRELOAD);
+  const [fontsLoaded, fontError] = useFonts(FONT_ASSETS);
   // A failed preload must never trap the user on the splash screen.
-  const ready = hydrated && (!!assets || !!assetError);
+  const ready = hydrated && (!!assets || !!assetError) && (fontsLoaded || !!fontError);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});

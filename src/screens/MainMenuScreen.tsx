@@ -1,68 +1,105 @@
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
-import { StyleSheet, Text, View } from 'react-native';
-import { IMAGES } from '../assets';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { IMAGES } from '../assets';
 import { PlayerSprite } from '../components/sprite/PlayerSprite';
-import { GlassButton, GlassIconButton } from '../components/ui/GlassButton';
+import { GlassIconButton, glassStyle } from '../components/ui/GlassButton';
+import { SIGN_GRID, SignPost, WoodSign } from '../components/ui/WoodSign';
 import { useGameStore } from '../store/useGameStore';
 import { colors } from '../theme/colors';
+import { fonts } from '../theme/fonts';
 
-
+/**
+ * Title screen: Maria idling in the forest clearing (left) and a wooden
+ * signpost menu (right). Everything is sized from the screen height so the
+ * composition holds on any landscape phone or tablet.
+ */
 export function MainMenuScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width: W, height: H } = useWindowDimensions();
   const nextLevel = useGameStore((s) => s.highestUnlockedLevel);
   const totalCoins = useGameStore((s) => s.totalCoins);
+
+  // Sign geometry (art-pixel grid → screen px).
+  const signH = Math.min(Math.max(H * 0.15, 46), 96);
+  const px = signH / SIGN_GRID.boardRows;
+  const signW = px * SIGN_GRID.boardCols;
+  const postW = px * SIGN_GRID.postCols;
+  // Post center, kept clear of the right edge / notch.
+  const postCx = Math.min(W * 0.78, W - Math.max(insets.right, 16) - signW / 2 - px * 6);
+  const postTop = H * 0.27;
+  const signLeft = (shift: number) => postCx - signW / 2 + shift * px;
+  const signTop = (i: number) => postTop + H * 0.05 + signH * 1.3 * i;
+
+  const play = () => router.push({ pathname: '/game/[levelId]', params: { levelId: String(nextLevel) } });
 
   return (
     <View style={styles.root}>
       {/* Preloaded during splash; expo-image decodes off the JS thread and caches. */}
       <Image source={IMAGES.menuBackground} style={styles.bgImage} contentFit="cover" transition={0} priority="high" />
-      {/* Left: hero standing in the clearing */}
-      <View style={[styles.left, { paddingLeft: Math.max(insets.left, 24) }]}>
-        {/* Offset into the clearing (in front of the path, not the tree trunk). */}
-        <PlayerSprite state="idle" facing="right" height={150} />
-      </View>
 
-      {/* Right: minimal menu */}
-      <View style={[styles.right, { paddingRight: Math.max(insets.right, 32) }]}>
-        <Text style={styles.title}>SUPER MARIA</Text>
-        <GlassButton
-          label="PLAY"
-          icon="play"
-          style={styles.play}
-          onPress={() => router.push({ pathname: '/game/[levelId]', params: { levelId: String(nextLevel) } })}
-          accessibilityLabel={`Play level ${nextLevel}`}
-        />
-        <View style={styles.iconRow}>
-          <GlassIconButton icon="view-grid-outline" onPress={() => router.push('/levels')} accessibilityLabel="Levels" />
-          <GlassIconButton icon="trophy-outline" onPress={() => router.push('/scores')} accessibilityLabel="High scores" />
-          <GlassIconButton icon="cog-outline" onPress={() => router.push('/settings')} accessibilityLabel="Settings" />
+      {/* Maria standing in the clearing */}
+      <PlayerSprite
+        state="idle"
+        facing="right"
+        height={H * 0.46}
+        style={{ position: 'absolute', left: W * 0.27 - H * 0.2, bottom: H * 0.05 }}
+      />
+
+      {/* Signpost menu */}
+      <View style={[styles.abs, { left: postCx - postW / 2, top: postTop }]} pointerEvents="none">
+        <SignPost px={px} height={H - postTop} />
+      </View>
+      <WoodSign
+        label="PLAY"
+        direction="left"
+        height={signH}
+        rotateDeg={-2.5}
+        seed={11}
+        onPress={play}
+        accessibilityLabel={`Play level ${nextLevel}`}
+        style={[styles.abs, { left: signLeft(-5), top: signTop(0) }]}
+      />
+      <WoodSign
+        label="LEVELS"
+        direction="right"
+        height={signH}
+        rotateDeg={1.5}
+        seed={23}
+        onPress={() => router.push('/levels')}
+        style={[styles.abs, { left: signLeft(5), top: signTop(1) }]}
+      />
+      <WoodSign
+        label="SETTINGS"
+        direction="left"
+        height={signH}
+        rotateDeg={-1.5}
+        seed={37}
+        onPress={() => router.push('/settings')}
+        style={[styles.abs, { left: signLeft(-3), top: signTop(2) }]}
+      />
+
+      {/* Small extras, top-right: wallet + high scores */}
+      <View style={[styles.topRight, { top: Math.max(insets.top, 12), right: Math.max(insets.right, 16) }]}>
+        <View style={[styles.wallet, glassStyle.surface]}>
+          <View style={styles.coinDot} />
+          <Text style={styles.walletText}>{totalCoins}</Text>
         </View>
-        <Text style={styles.wallet}>● {totalCoins}</Text>
+        <GlassIconButton icon="trophy-outline" size={40} onPress={() => router.push('/scores')} accessibilityLabel="High scores" />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.treeDark },
   // Explicit 100% size: on web a require()'d image's intrinsic size would win over absoluteFill.
   bgImage: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  root: { flex: 1, flexDirection: 'row', backgroundColor: colors.treeDark },
-  left: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', paddingBottom: '3%' },
-  right: { flex: 1, alignItems: 'flex-end', justifyContent: 'center', gap: 18 },
-  title: {
-    color: colors.iconOffWhite,
-    fontSize: 36,
-    fontWeight: '900',
-    letterSpacing: 4,
-    // Dark halo keeps the title readable over the bright sky in the art.
-    textShadowColor: 'rgba(10, 30, 18, 0.85)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 10,
-  },
-  play: { width: 236 },
-  iconRow: { flexDirection: 'row', gap: 40, width: 236, justifyContent: 'center' },
-  wallet: { color: colors.textMuted, fontSize: 14, fontWeight: '700', width: 236, textAlign: 'center' },
+  abs: { position: 'absolute' },
+  topRight: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 10 },
+  wallet: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 20 },
+  coinDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: colors.coin, borderWidth: 2, borderColor: colors.coinShade },
+  walletText: { color: colors.iconOffWhite, fontFamily: fonts.pixelBold, fontSize: 18 },
 });
