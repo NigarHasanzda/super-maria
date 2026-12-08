@@ -87,6 +87,6 @@ In development, `validateLevel()` throws on duplicate ids, missing sizes or an o
 
 ## Art
 
-- **Menu background:** save your image as `assets/backgrounds/new-bg.png`. It's cover-scaled, so any landscape size works.
-- **Hero:** `assets/sprites/hero.png` is a 6×3 grid of 24×24 frames: row 0 is idle (4 frames), row 1 run (6), row 2 jump (4). If the layout changes, update `src/game/sprites/heroSprite.ts`.
-- **Placeholders:** `npm run gen:art` regenerates the placeholder hero and SFX. It never overwrites an existing menu background.
+- **Menu background:** `assets/backgrounds/new-bg.jpg`, a 1920×1080 JPEG (~325 KB) made from the full-size original in `assets/source/`. Keep it small: it's preloaded behind the splash screen, and a big file delays startup.
+- **Hero (Maria):** `assets/sprites/maria.png` is the source sheet (rows: idle 4, run 6, jump/fall 4). `python3 scripts/import-sprite-sheet.py` turns it into `hero.png` + `hero.meta.json`.
+- **SFX placeholders:** `npm run gen:art` regenerates the placeholder sound effects (and the old placeholder hero, so re-run the importer after it).

@@ -9,7 +9,7 @@
  *
  * Run: npm run gen:art
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
@@ -187,40 +187,6 @@ const spritePath = join(root, 'assets/sprites/hero.png');
 mkdirSync(dirname(spritePath), { recursive: true });
 writeFileSync(spritePath, encodePNG(W, H, px));
 console.log(`wrote ${spritePath} (${W}×${H}, frame ${FRAME}px)`);
-
-// ------------------------------------------- Menu background (placeholder)
-// Only written if missing: drop your real art at this path to replace it.
-const bgPath = join(root, 'assets/backgrounds/new-bg.png');
-if (!existsSync(bgPath)) {
-  const BW = 320;
-  const BH = 180;
-  const bg = Buffer.alloc(BW * BH * 4);
-  const sky0 = hex('#9ED9C3');
-  const sky1 = hex('#DDF1D2');
-  const layers = [
-    { c: hex('#7FB58A'), base: 0.62, amp: 0.06, freq: 2.1 },
-    { c: hex('#4F8D5E'), base: 0.72, amp: 0.05, freq: 3.7 },
-    { c: hex('#2F6844'), base: 0.82, amp: 0.04, freq: 6.3 },
-    { c: hex('#5DB04F'), base: 0.9, amp: 0.0, freq: 1 },
-  ];
-  for (let y = 0; y < BH; y++)
-    for (let x = 0; x < BW; x++) {
-      const t = y / BH;
-      let c = sky0.map((v, i) => Math.round(v + (sky1[i] - v) * t));
-      for (const l of layers) {
-        const h = l.base + Math.sin((x / BW) * Math.PI * l.freq) * l.amp;
-        if (t > h) c = l.c;
-      }
-      const i = (y * BW + x) * 4;
-      bg[i] = c[0];
-      bg[i + 1] = c[1];
-      bg[i + 2] = c[2];
-      bg[i + 3] = 255;
-    }
-  mkdirSync(dirname(bgPath), { recursive: true });
-  writeFileSync(bgPath, encodePNG(BW, BH, bg));
-  console.log(`wrote placeholder ${bgPath}`);
-}
 
 // --------------------------------------------------------------------- SFX
 const RATE = 22050;

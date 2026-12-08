@@ -1,4 +1,5 @@
 import type { AnimationState } from '../../types/game';
+import { IMAGES } from '../../assets';
 import meta from './hero.meta.json';
 
 /**
@@ -33,7 +34,7 @@ export const ANIM_ID: Record<AnimationState, number> = { idle: 0, run: 1, jump: 
  * code changes. Timing (fps/loop) is gameplay feel and lives here.
  */
 export const HERO_SHEET: SpriteSheetDef = {
-  source: require('../../../assets/sprites/hero.png'),
+  source: IMAGES.heroSheet,
   sheetWidth: meta.sheetWidth,
   sheetHeight: meta.sheetHeight,
   frameWidth: meta.frameWidth,

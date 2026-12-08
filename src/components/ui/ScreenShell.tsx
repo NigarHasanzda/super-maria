@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { StyleSheet, Text, View } from 'react-native';
+import { IMAGES } from '../../assets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../theme/colors';
 import { GlassIconButton } from './GlassButton';
 
-const BG = require('../../../assets/backgrounds/new-bg.png');
 
 /** Common frame for secondary menu screens: dimmed forest, back button, title. */
 export function ScreenShell({ title, children }: { title: string; children: ReactNode }) {
@@ -13,7 +14,7 @@ export function ScreenShell({ title, children }: { title: string; children: Reac
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.root}>
-      <Image source={BG} style={styles.bgImage} resizeMode="cover" blurRadius={3} />
+      <Image source={IMAGES.menuBackground} style={styles.bgImage} contentFit="cover" blurRadius={3} transition={0} />
       <View
         style={[
           styles.dim,

@@ -1,13 +1,13 @@
 import { useRouter } from 'expo-router';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { StyleSheet, Text, View } from 'react-native';
+import { IMAGES } from '../assets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PlayerSprite } from '../components/sprite/PlayerSprite';
 import { GlassButton, GlassIconButton } from '../components/ui/GlassButton';
 import { useGameStore } from '../store/useGameStore';
 import { colors } from '../theme/colors';
 
-/** Drop the final menu art here; any landscape image works (cover-scaled). */
-const MENU_BACKGROUND = require('../../assets/backgrounds/new-bg.png');
 
 export function MainMenuScreen() {
   const router = useRouter();
@@ -17,8 +17,8 @@ export function MainMenuScreen() {
 
   return (
     <View style={styles.root}>
-      {/* Absolute Image (not ImageBackground): reliably cover-fills on native and web. */}
-      <Image source={MENU_BACKGROUND} style={styles.bgImage} resizeMode="cover" />
+      {/* Preloaded during splash; expo-image decodes off the JS thread and caches. */}
+      <Image source={IMAGES.menuBackground} style={styles.bgImage} contentFit="cover" transition={0} priority="high" />
       {/* Left: hero standing in the clearing */}
       <View style={[styles.left, { paddingLeft: Math.max(insets.left, 24) }]}>
         {/* Offset into the clearing (in front of the path, not the tree trunk). */}
