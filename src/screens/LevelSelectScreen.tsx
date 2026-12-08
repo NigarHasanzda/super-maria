@@ -2,7 +2,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ScreenShell } from '../components/ui/ScreenShell';
-import { glassStyle } from '../components/ui/GlassButton';
+import { GlassIconButton, glassStyle } from '../components/ui/GlassButton';
 import { LEVELS } from '../levels';
 import { useGameStore } from '../store/useGameStore';
 import { colors } from '../theme/colors';
@@ -13,7 +13,10 @@ export function LevelSelectScreen() {
   const progress = useGameStore((s) => s.levels);
 
   return (
-    <ScreenShell title="Levels">
+    <ScreenShell
+      title="LEVELS"
+      right={<GlassIconButton icon="trophy-outline" size={44} onPress={() => router.push('/scores')} accessibilityLabel="High scores" />}
+    >
       <ScrollView contentContainerStyle={styles.grid}>
         {LEVELS.map((level) => {
           const locked = level.id > unlockedUpTo;

@@ -8,7 +8,7 @@ import { GameLoop } from '../engine/GameLoop';
 import { loadLevel } from '../engine/levelLoader';
 import { World } from '../engine/World';
 import { createInputState, resetInput } from '../input/input';
-import { ANIM_ID, HERO_SCALE, HERO_SHEET } from '../sprites/heroSprite';
+import { ANIM_ID, type SpriteSheetDef } from '../sprites/heroSprite';
 
 export interface HudState {
   lives: number;
@@ -17,8 +17,6 @@ export interface HudState {
   status: GameStatus;
 }
 
-const SPRITE_W = HERO_SHEET.frameWidth * HERO_SCALE;
-const SPRITE_H = HERO_SHEET.frameHeight * HERO_SCALE;
 const CAMERA_LERP = 0.15;
 
 /**
@@ -28,7 +26,14 @@ const CAMERA_LERP = 0.15;
  *   input (mutable) → World.step() @60Hz → render() writes SharedValues
  *   → Skia redraws on the UI thread. React state changes only on events.
  */
-export function useGameEngine(levelData: LevelData, viewport: { width: number; height: number }) {
+export function useGameEngine(
+  levelData: LevelData,
+  viewport: { width: number; height: number },
+  /** Player sprite sheet (the equipped outfit). */
+  sheet: SpriteSheetDef,
+) {
+  const spriteW = sheet.frameWidth * sheet.scale;
+  const spriteH = sheet.frameHeight * sheet.scale;
   const level = useMemo(() => loadLevel(levelData), [levelData]);
   const input = useMemo(createInputState, []);
   const [runId, setRunId] = useState(0);
@@ -114,8 +119,8 @@ export function useGameEngine(levelData: LevelData, viewport: { width: number; h
       const iy = world.prevPos.y + (p.pos.y - world.prevPos.y) * alpha;
 
       // Sprite is wider than the hitbox: center it horizontally, align feet.
-      playerX.value = ix + p.size.w / 2 - SPRITE_W / 2;
-      playerY.value = iy + p.size.h - SPRITE_H;
+      playerX.value = ix + p.size.w / 2 - spriteW / 2;
+      playerY.value = iy + p.size.h - spriteH;
       facing.value = p.facing;
       clockMs.value = nowMs;
 
@@ -134,7 +139,7 @@ export function useGameEngine(levelData: LevelData, viewport: { width: number; h
 
     return new GameLoop(update, render);
     // Shared values are stable refs; world changes on restart.
-  }, [world, input, level, scale, viewW]);
+  }, [world, input, level, scale, viewW, spriteW, spriteH]);
 
   // Lifecycle: start/stop with the screen; pause when the app backgrounds.
   useEffect(() => {
@@ -170,6 +175,7 @@ export function useGameEngine(levelData: LevelData, viewport: { width: number; h
 
   return {
     level,
+    sheet,
     input,
     hud,
     collected,

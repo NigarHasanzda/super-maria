@@ -33,6 +33,8 @@ def parse_args():
     p.add_argument('input', nargs='?', default=str(ROOT / 'assets/sprites/maria.png'))
     p.add_argument('--height', type=int, default=56, help='standing character height in game px')
     p.add_argument('--bg-max', type=int, default=28, help='max channel value treated as background black')
+    p.add_argument('--name', default='hero',
+                   help="output name: 'hero' (Maria's default) or an outfit id, e.g. forest_hoodie")
     return p.parse_args()
 
 
@@ -183,9 +185,17 @@ def main():
             y = r * fh + (fh - im.height)
             sheet.alpha_composite(im, (x, y))
 
-    out_png = ROOT / 'assets/sprites/hero.png'
-    out_meta = ROOT / 'src/game/sprites/hero.meta.json'
-    sheet.save(out_png)
+    if args.name.startswith('hero'):
+        # hero = gameplay sheet; hero_hd = high-res sheet for menus/UI.
+        out_png = ROOT / f'assets/sprites/{args.name}.png'
+        out_meta = ROOT / f'src/game/sprites/{args.name}.meta.json'
+    else:
+        out_png = ROOT / f'assets/sprites/outfits/{args.name}.png'
+        out_meta = ROOT / f'src/game/sprites/outfits/{args.name}.meta.json'
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    out_meta.parent.mkdir(parents=True, exist_ok=True)
+    # 256-colour palette, no dither: visually identical for pixel art, ~5× smaller.
+    sheet.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(out_png, optimize=True)
     meta = {
         'frameWidth': fw,
         'frameHeight': fh,

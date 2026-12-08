@@ -21,12 +21,13 @@ function GameModal({ title, children }: { title: string; children: ReactNode }) 
   );
 }
 
-export function PauseModal(props: { onResume: () => void; onRestart: () => void; onQuit: () => void }) {
+export function PauseModal(props: { onResume: () => void; onRestart: () => void; onQuit: () => void; onSettings: () => void }) {
   return (
     <GameModal title="Paused">
       <GlassButton label="RESUME" icon="play" onPress={props.onResume} accessibilityLabel="Resume" />
       <View style={styles.row}>
         <GlassIconButton icon="restart" onPress={props.onRestart} accessibilityLabel="Restart level" />
+        <GlassIconButton icon="cog-outline" onPress={props.onSettings} accessibilityLabel="Settings" />
         <GlassIconButton icon="home" onPress={props.onQuit} accessibilityLabel="Main menu" />
       </View>
     </GameModal>

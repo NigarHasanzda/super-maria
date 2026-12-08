@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { DEFAULT_OUTFIT_ID, getOutfit } from '../game/outfits';
 import { LEVEL_COUNT } from '../levels';
 import type { GameSettings, LevelProgress, RunResult } from '../types/game';
 
@@ -18,18 +19,35 @@ export const DEFAULT_SETTINGS: GameSettings = {
   sfxVolume: 0.8,
   hapticsEnabled: true,
   swapControls: false,
+  controlsSize: 'medium',
+  controlsOpacity: 0.8,
 };
+
+export const DAILY_REWARD_COINS = 25;
 
 const EMPTY_PROGRESS: LevelProgress = { completed: false, highScore: 0, bestStars: 0, bestTimeMs: null };
 
+/** Local calendar day, e.g. "2026-12-08" (daily reward resets at local midnight). */
+export function todayKey(d: Date = new Date()): string {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
 interface PersistedState {
-  /** Lifetime wallet; spent later in a shop, if any. */
+  /** Wallet: earned in levels and from the daily reward, spent on outfits. */
   totalCoins: number;
   /** Highest level id the player may start. */
   highestUnlockedLevel: number;
   levels: Record<number, LevelProgress>;
+  ownedOutfits: string[];
+  equippedOutfit: string;
+  /** todayKey() of the last daily reward claim, or null if never claimed. */
+  lastDailyClaimDate: string | null;
   settings: GameSettings;
 }
+
+export type BuyResult = 'bought' | 'owned' | 'insufficient' | 'unknown';
 
 interface GameStore extends PersistedState {
   /** True once AsyncStorage has been read; gate the UI on this. */
@@ -41,20 +59,32 @@ interface GameStore extends PersistedState {
   completeLevel: (result: RunResult) => boolean;
   isLevelUnlocked: (levelId: number) => boolean;
   getLevelProgress: (levelId: number) => LevelProgress;
+
+  buyOutfit: (id: string) => BuyResult;
+  equipOutfit: (id: string) => void;
+
+  canClaimDaily: () => boolean;
+  /** Grants DAILY_REWARD_COINS once per local calendar day. Returns true if granted. */
+  claimDailyReward: () => boolean;
+
+  /** Wipes coins, levels, outfits and the daily reward date. Keeps settings. */
   resetProgress: () => void;
 }
 
-const INITIAL: PersistedState = {
+const INITIAL_PROGRESS: Omit<PersistedState, 'settings'> = {
   totalCoins: 0,
   highestUnlockedLevel: 1,
   levels: {},
-  settings: DEFAULT_SETTINGS,
+  ownedOutfits: [DEFAULT_OUTFIT_ID],
+  equippedOutfit: DEFAULT_OUTFIT_ID,
+  lastDailyClaimDate: null,
 };
 
 export const useGameStore = create<GameStore>()(
   persist(
     (set, get) => ({
-      ...INITIAL,
+      ...INITIAL_PROGRESS,
+      settings: DEFAULT_SETTINGS,
       hasHydrated: false,
 
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
@@ -86,25 +116,55 @@ export const useGameStore = create<GameStore>()(
 
       isLevelUnlocked: (id) => id <= get().highestUnlockedLevel,
       getLevelProgress: (id) => get().levels[id] ?? EMPTY_PROGRESS,
-      resetProgress: () => set({ ...INITIAL, settings: get().settings }),
+
+      buyOutfit: (id) => {
+        const outfit = getOutfit(id);
+        if (!outfit || outfit.id !== id) return 'unknown';
+        const s = get();
+        if (s.ownedOutfits.includes(id)) return 'owned';
+        if (s.totalCoins < outfit.price) return 'insufficient';
+        set({ totalCoins: s.totalCoins - outfit.price, ownedOutfits: [...s.ownedOutfits, id] });
+        return 'bought';
+      },
+
+      equipOutfit: (id) => {
+        if (get().ownedOutfits.includes(id)) set({ equippedOutfit: id });
+      },
+
+      canClaimDaily: () => get().lastDailyClaimDate !== todayKey(),
+
+      claimDailyReward: () => {
+        if (!get().canClaimDaily()) return false;
+        set((s) => ({ totalCoins: s.totalCoins + DAILY_REWARD_COINS, lastDailyClaimDate: todayKey() }));
+        return true;
+      },
+
+      resetProgress: () => set({ ...INITIAL_PROGRESS }),
     }),
     {
       name: 'super-maria/save',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => AsyncStorage),
       // Persist data only: never functions or transient flags.
       partialize: (s): PersistedState => ({
         totalCoins: s.totalCoins,
         highestUnlockedLevel: s.highestUnlockedLevel,
         levels: s.levels,
+        ownedOutfits: s.ownedOutfits,
+        equippedOutfit: s.equippedOutfit,
+        lastDailyClaimDate: s.lastDailyClaimDate,
         settings: s.settings,
       }),
-      // Merge saved settings over defaults so new settings keys get defaults after updates.
+      // Saved values win; new keys (added in later versions) fall back to defaults.
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<PersistedState>;
-        return { ...current, ...p, settings: { ...DEFAULT_SETTINGS, ...p.settings } };
+        const merged = { ...current, ...p, settings: { ...DEFAULT_SETTINGS, ...p.settings } };
+        // Never let a stale save point at an outfit that's not owned.
+        if (!merged.ownedOutfits.includes(DEFAULT_OUTFIT_ID)) merged.ownedOutfits = [DEFAULT_OUTFIT_ID, ...merged.ownedOutfits];
+        if (!merged.ownedOutfits.includes(merged.equippedOutfit)) merged.equippedOutfit = DEFAULT_OUTFIT_ID;
+        return merged;
       },
-      // Bump `version` and add cases here when the save shape changes.
+      // v1 → v2 added outfits + daily reward; `merge` fills their defaults.
       migrate: (persisted) => persisted as PersistedState,
       onRehydrateStorage: () => () => {
         useGameStore.setState({ hasHydrated: true });
@@ -116,3 +176,6 @@ export const useGameStore = create<GameStore>()(
 /** Convenience selectors (stable references, minimal re-renders). */
 export const selectSettings = (s: GameStore) => s.settings;
 export const selectHydrated = (s: GameStore) => s.hasHydrated;
+/** Sum of best stars across levels (derived, not stored). */
+export const selectTotalStars = (s: GameStore) =>
+  Object.values(s.levels).reduce((sum, l) => sum + (l?.bestStars ?? 0), 0);

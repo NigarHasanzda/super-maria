@@ -26,6 +26,8 @@ export const GameHUD = memo(function GameHUD({ hud, totalStars, input, onPause }
   const insets = useSafeAreaInsets();
   const soundOn = useGameStore((s) => s.settings.sfxEnabled || s.settings.musicEnabled);
   const swap = useGameStore((s) => s.settings.swapControls);
+  const base = CONTROL_SIZES[useGameStore((s) => s.settings.controlsSize)];
+  const controlsOpacity = useGameStore((s) => s.settings.controlsOpacity);
   const toggleSound = useGameStore((s) => s.toggleSound);
 
   const padL = Math.max(insets.left, 16);
@@ -33,14 +35,14 @@ export const GameHUD = memo(function GameHUD({ hud, totalStars, input, onPause }
 
   const move = (
     <View style={styles.cluster}>
-      <ControlButton input={input} action="left" icon="chevron-left" accessibilityLabel="Move left" />
-      <ControlButton input={input} action="right" icon="chevron-right" accessibilityLabel="Move right" />
+      <ControlButton input={input} action="left" icon="chevron-left" size={base} accessibilityLabel="Move left" />
+      <ControlButton input={input} action="right" icon="chevron-right" size={base} accessibilityLabel="Move right" />
     </View>
   );
   const actions = (
     <View style={[styles.cluster, styles.actions]}>
-      <ControlButton input={input} action="down" icon="chevron-down" size={60} accessibilityLabel="Down" />
-      <ControlButton input={input} action="jump" icon="chevron-up" size={84} accessibilityLabel="Jump" />
+      <ControlButton input={input} action="down" icon="chevron-down" size={Math.round(base * 0.83)} accessibilityLabel="Down" />
+      <ControlButton input={input} action="jump" icon="chevron-up" size={Math.round(base * 1.17)} accessibilityLabel="Jump" />
     </View>
   );
 
@@ -82,13 +84,19 @@ export const GameHUD = memo(function GameHUD({ hud, totalStars, input, onPause }
       </View>
 
       {/* Bottom controls */}
-      <View style={[styles.bottom, { left: padL, right: padR, bottom: Math.max(insets.bottom, 18) }]} pointerEvents="box-none">
+      <View
+        style={[styles.bottom, { left: padL, right: padR, bottom: Math.max(insets.bottom, 18), opacity: controlsOpacity }]}
+        pointerEvents="box-none"
+      >
         {swap ? actions : move}
         {swap ? move : actions}
       </View>
     </View>
   );
 });
+
+/** Base button diameter per Settings → Button size (Jump is larger, Down smaller). */
+const CONTROL_SIZES = { small: 60, medium: 72, large: 86 } as const;
 
 const styles = StyleSheet.create({
   stats: {

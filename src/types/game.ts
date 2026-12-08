@@ -119,7 +119,13 @@ export interface GameSettings {
   hapticsEnabled: boolean;
   /** Mirror the control layout for left-handed players. */
   swapControls: boolean;
+  /** On-screen gameplay buttons. */
+  controlsSize: ControlsSize;
+  /** 0..1, applied to the on-screen gameplay buttons. */
+  controlsOpacity: number;
 }
+
+export type ControlsSize = 'small' | 'medium' | 'large';
 
 export interface LevelProgress {
   completed: boolean;

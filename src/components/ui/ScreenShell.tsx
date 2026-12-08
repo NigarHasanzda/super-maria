@@ -5,11 +5,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import { IMAGES } from '../../assets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../theme/colors';
+import { fonts } from '../../theme/fonts';
 import { GlassIconButton } from './GlassButton';
 
 
 /** Common frame for secondary menu screens: dimmed forest, back button, title. */
-export function ScreenShell({ title, children }: { title: string; children: ReactNode }) {
+export function ScreenShell({ title, right, children }: { title: string; right?: ReactNode; children: ReactNode }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   return (
@@ -24,7 +25,7 @@ export function ScreenShell({ title, children }: { title: string; children: Reac
         <View style={styles.header}>
           <GlassIconButton icon="arrow-left" size={44} onPress={() => router.back()} accessibilityLabel="Back" />
           <Text style={styles.title}>{title}</Text>
-          <View style={{ width: 44 }} />
+          <View style={styles.right}>{right ?? <View style={{ width: 44 }} />}</View>
         </View>
         <View style={styles.body}>{children}</View>
       </View>
@@ -38,6 +39,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.treeDark },
   dim: { flex: 1, backgroundColor: 'rgba(8, 22, 14, 0.45)', paddingTop: 14 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { color: colors.iconOffWhite, fontSize: 26, fontWeight: '800', letterSpacing: 2 },
+  title: { color: colors.iconOffWhite, fontSize: 26, fontFamily: fonts.pixelBold, letterSpacing: 2 },
+  right: { minWidth: 44, alignItems: 'flex-end' },
   body: { flex: 1, paddingTop: 12 },
 });

@@ -2,7 +2,6 @@ import { Canvas, Group } from '@shopify/react-native-skia';
 import { memo } from 'react';
 import { useDerivedValue } from 'react-native-reanimated';
 import type { useGameEngine } from '../../game/hooks/useGameEngine';
-import { HERO_SCALE, HERO_SHEET } from '../../game/sprites/heroSprite';
 import { SpriteAnimator } from '../sprite/SpriteAnimator';
 import { ForestBackdrop } from './ForestBackdrop';
 import { LevelRenderer } from './LevelRenderer';
@@ -38,8 +37,8 @@ export const GameCanvas = memo(function GameCanvas({ engine, width, height }: Pr
       <Group transform={worldTransform}>
         <LevelRenderer level={level} collected={collected} />
         <SpriteAnimator
-          sheet={HERO_SHEET}
-          scale={HERO_SCALE}
+          sheet={engine.sheet}
+          scale={engine.sheet.scale}
           x={r.playerX}
           y={r.playerY}
           facing={r.facing}

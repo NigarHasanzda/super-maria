@@ -78,6 +78,22 @@ GameLoop (rAF) ─▶ World.step(1/60) × N   ← fixed timestep, clamped
 - **Zero allocations in `World.step`.** A spatial grid keeps collision cost flat as levels grow.
 - **Game feel:** coyote time, jump buffering, variable jump height, one-way platforms (press Down to drop through) and i-frames after a hit.
 
+## Outfits
+
+The catalog lives in `src/game/outfits.ts` (id, name, price). An outfit without its own art falls back to Maria's default sheet and shows **SOON**. To add art for an outfit:
+
+```bash
+python3 scripts/import-sprite-sheet.py assets/sprites/outfits/<id>-source.png --name <id>
+```
+
+Then set that outfit's `sheet:` line in `outfits.ts` (the comment there shows the exact line).
+
+## Settings, rewards and credits
+
+- **Settings** is a modal, opened from the title screen and from the pause menu. It covers music, SFX, vibration, button size and opacity, left-handed controls, reset progress and credits.
+- **Daily reward:** the chest on the title screen gives +25 coins once per local calendar day.
+- **Credits:** edit `src/config/credits.ts`.
+
 ## Adding a level
 
 1. Copy `src/levels/level1.json` to `levelN.json`. Coordinates are in **tiles** (32 px). Use `oneWay: true` for platforms you can jump through.

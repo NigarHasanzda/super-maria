@@ -8,6 +8,8 @@ export const IMAGES = {
   /** 1920×1080 JPEG (~325 KB). Full-res source: assets/source/new-bg.png */
   menuBackground: require('../assets/backgrounds/new-bg.jpg'),
   heroSheet: require('../assets/sprites/hero.png'),
+  /** High-res Maria for menus/UI (crisp when shown large). */
+  heroSheetHd: require('../assets/sprites/hero_hd.png'),
 } as const;
 
 export const PRELOAD: number[] = Object.values(IMAGES);

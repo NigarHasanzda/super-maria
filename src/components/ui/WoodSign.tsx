@@ -1,9 +1,10 @@
-import { Canvas, Path, Skia, type SkPath } from '@shopify/react-native-skia';
+import { Canvas, Path } from '@shopify/react-native-skia';
 import * as Haptics from 'expo-haptics';
 import { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useGameStore } from '../../store/useGameStore';
 import { fonts } from '../../theme/fonts';
+import { pixelLayers, seededRandom, type AddPixels } from './pixelArt';
 
 /**
  * Pixel-art wooden sign boards drawn on a coarse "art pixel" grid, so they
@@ -27,34 +28,12 @@ const BOARD_ROWS = 16;
 const TIP = 7; // arrow-tip length in art px
 
 type Layer = keyof typeof WOOD;
-
-/** Deterministic pseudo-random so the grain never changes between renders. */
-function rand(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 1664525 + 1013904223) % 4294967296;
-    return s / 4294967296;
-  };
-}
-
-function buildLayers(paint: (add: (layer: Layer, x: number, y: number, w?: number, h?: number) => void) => void, px: number) {
-  const builders = new Map<Layer, ReturnType<typeof Skia.PathBuilder.Make>>();
-  const add = (layer: Layer, x: number, y: number, w = 1, h = 1) => {
-    let b = builders.get(layer);
-    if (!b) builders.set(layer, (b = Skia.PathBuilder.Make()));
-    b.addRect(Skia.XYWHRect(x * px, y * px, w * px, h * px));
-  };
-  paint(add);
-  // Draw order: later layers on top.
-  const order: Layer[] = ['outline', 'base', 'dark', 'shade', 'light', 'nailDark', 'nail'];
-  return order
-    .filter((l) => builders.has(l))
-    .map((l) => ({ color: WOOD[l], path: builders.get(l)!.build() as SkPath }));
-}
+const ORDER: Layer[] = ['outline', 'base', 'dark', 'shade', 'light', 'nailDark', 'nail'];
+const buildLayers = (paint: (add: AddPixels<Layer>) => void, px: number) => pixelLayers(WOOD, ORDER, px, paint);
 
 function boardLayers(direction: 'left' | 'right', px: number, seed: number) {
   return buildLayers((add) => {
-    const r = rand(seed);
+    const r = seededRandom(seed);
     for (let row = 0; row < BOARD_ROWS; row++) {
       const dist = Math.abs(row + 0.5 - BOARD_ROWS / 2) / (BOARD_ROWS / 2);
       const inset = Math.round(dist * TIP);
@@ -168,7 +147,7 @@ export const SignPost = memo(function SignPost({ px, height }: { px: number; hei
   const layers = useMemo(
     () =>
       buildLayers((add) => {
-        const r = rand(99);
+        const r = seededRandom(99);
         add('outline', 0, 0, POST_COLS, 1);
         for (let row = 1; row < rows; row++) {
           add('outline', 0, row);

@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GameHUD } from '../components/hud/GameHUD';
 import { GameOverModal, LevelCompleteModal, PauseModal } from '../components/modals/GameModal';
+import { SettingsModal } from '../components/modals/SettingsModal';
 import { GameCanvas } from '../components/scenery/GameCanvas';
 import { useGameEngine } from '../game/hooks/useGameEngine';
 import { useKeyboardInput } from '../game/input/input';
+import { getOutfit } from '../game/outfits';
 import { getLevel } from '../levels';
 import { useGameStore } from '../store/useGameStore';
 import type { LevelData } from '../types/game';
@@ -20,7 +22,8 @@ export function GameScreen({ levelId }: { levelId: number }) {
 function GameSession({ level }: { level: LevelData }) {
   const router = useRouter();
   const { width, height } = useWindowDimensions();
-  const engine = useGameEngine(level, { width, height });
+  const outfitId = useGameStore((s) => s.equippedOutfit);
+  const engine = useGameEngine(level, { width, height }, getOutfit(outfitId).sheet);
   const completeLevel = useGameStore((s) => s.completeLevel);
   const { hud, result } = engine;
 
@@ -28,6 +31,7 @@ function GameSession({ level }: { level: LevelData }) {
 
   // Persist the win once per run (effect, not render: it writes to the store).
   const [isHighScore, setIsHighScore] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   useEffect(() => {
     if (hud.status === 'won' && result.current) setIsHighScore(completeLevel(result.current));
   }, [hud.status, result, completeLevel]);
@@ -46,7 +50,7 @@ function GameSession({ level }: { level: LevelData }) {
         <GameHUD hud={hud} totalStars={engine.level.stars.length} input={engine.input} onPause={engine.pause} />
       ) : null}
 
-      {hud.status === 'paused' ? <PauseModal onResume={engine.resume} onRestart={restart} onQuit={quit} /> : null}
+      {hud.status === 'paused' ? <PauseModal onResume={engine.resume} onRestart={restart} onQuit={quit} onSettings={() => setSettingsOpen(true)} /> : null}
       {hud.status === 'won' && result.current ? (
         <LevelCompleteModal
           score={result.current.score}
@@ -62,6 +66,7 @@ function GameSession({ level }: { level: LevelData }) {
         />
       ) : null}
       {hud.status === 'lost' ? <GameOverModal onRestart={restart} onQuit={quit} /> : null}
+      <SettingsModal visible={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </View>
   );
 }
