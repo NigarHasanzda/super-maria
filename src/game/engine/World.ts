@@ -235,7 +235,7 @@ export class World {
 
   private updateAnimation(): void {
     const p = this.player;
-    if (!p.onGround) p.anim = 'jump';
+    if (!p.onGround) p.anim = p.vel.y < 0 ? 'jump' : 'fall';
     else if (Math.abs(p.vel.x) > 10) p.anim = 'run';
     else p.anim = 'idle';
   }

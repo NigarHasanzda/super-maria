@@ -62,7 +62,7 @@ export const SpriteAnimator = memo(function SpriteAnimator({
       const raw = Math.floor((elapsed * anim.fps) / 1000);
       frame = anim.loop ? raw % anim.frames : Math.min(raw, anim.frames - 1);
     }
-    return { col: frame, row: anim.row };
+    return { col: anim.firstFrame + frame, row: anim.row };
   });
 
   // Flip around the frame's center by translating + negative scaleX.

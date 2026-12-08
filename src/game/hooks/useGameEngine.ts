@@ -45,7 +45,6 @@ export function useGameEngine(levelData: LevelData, viewport: { width: number; h
   const animId = useSharedValue(ANIM_ID.idle);
   const animStartMs = useSharedValue(0);
   const clockMs = useSharedValue(0);
-  const jumpFrame = useSharedValue(-1);
   const playerOpacity = useSharedValue(1);
   const cameraX = useSharedValue(0);
 
@@ -125,8 +124,6 @@ export function useGameEngine(levelData: LevelData, viewport: { width: number; h
         animId.value = ANIM_ID[p.anim];
         animStartMs.value = nowMs;
       }
-      // Jump frame from vertical velocity: takeoff, rise, apex, fall.
-      jumpFrame.value = p.anim !== 'jump' ? -1 : p.vel.y < -450 ? 1 : p.vel.y < 120 ? 2 : 3;
       playerOpacity.value = p.invulnerableMs > 0 ? (Math.floor(nowMs / 90) % 2 ? 0.35 : 1) : 1;
 
       // Camera: keep player ~40% from the left, clamp to level bounds.
@@ -178,7 +175,7 @@ export function useGameEngine(levelData: LevelData, viewport: { width: number; h
     collected,
     result: resultRef,
     scale,
-    render: { playerX, playerY, facing, animId, animStartMs, clockMs, jumpFrame, playerOpacity, cameraX },
+    render: { playerX, playerY, facing, animId, animStartMs, clockMs, playerOpacity, cameraX },
     pause,
     resume,
     restart,

@@ -7,6 +7,8 @@ import meta from './hero.meta.json';
  */
 export interface SpriteAnimation {
   row: number;
+  /** Column of the first frame in the row (lets animations share a row). */
+  firstFrame: number;
   frames: number;
   fps: number;
   loop: boolean;
@@ -23,7 +25,7 @@ export interface SpriteSheetDef {
 }
 
 /** Numeric ids so animation state can live in a SharedValue<number>. */
-export const ANIM_ID: Record<AnimationState, number> = { idle: 0, run: 1, jump: 2 };
+export const ANIM_ID: Record<AnimationState, number> = { idle: 0, run: 1, jump: 2, fall: 3 };
 
 /**
  * Frame geometry comes from hero.meta.json, written by
@@ -36,10 +38,12 @@ export const HERO_SHEET: SpriteSheetDef = {
   sheetHeight: meta.sheetHeight,
   frameWidth: meta.frameWidth,
   frameHeight: meta.frameHeight,
+  // Indexed by ANIM_ID. Row 2 holds takeoff, rising, peak (jump) and falling (fall).
   animations: [
-    { row: 0, frames: meta.rows[0], fps: 5, loop: true }, // idle
-    { row: 1, frames: meta.rows[1], fps: 12, loop: true }, // run
-    { row: 2, frames: meta.rows[2], fps: 10, loop: false }, // jump
+    { row: 0, firstFrame: 0, frames: meta.rows[0], fps: 1000 / 140, loop: true }, // idle
+    { row: 1, firstFrame: 0, frames: meta.rows[1], fps: 1000 / 100, loop: true }, // run
+    { row: 2, firstFrame: 0, frames: 3, fps: 1000 / 120, loop: false }, // jump
+    { row: 2, firstFrame: 3, frames: 1, fps: 1000 / 200, loop: false }, // fall
   ],
 };
 

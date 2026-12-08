@@ -64,7 +64,7 @@ export interface LevelData {
 // Runtime player state (world pixels) — mutated in place every tick
 // ---------------------------------------------------------------------------
 
-export type AnimationState = 'idle' | 'run' | 'jump';
+export type AnimationState = 'idle' | 'run' | 'jump' | 'fall';
 export type Facing = 1 | -1;
 
 export interface PlayerState {

@@ -46,7 +46,6 @@ export const GameCanvas = memo(function GameCanvas({ engine, width, height }: Pr
           animId={r.animId}
           animStartMs={r.animStartMs}
           clockMs={r.clockMs}
-          frameOverride={r.jumpFrame}
           opacity={r.playerOpacity}
         />
       </Group>

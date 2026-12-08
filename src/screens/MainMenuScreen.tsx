@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MenuHero } from '../components/sprite/MenuHero';
+import { PlayerSprite } from '../components/sprite/PlayerSprite';
 import { GlassButton, GlassIconButton } from '../components/ui/GlassButton';
 import { useGameStore } from '../store/useGameStore';
 import { colors } from '../theme/colors';
@@ -22,7 +22,7 @@ export function MainMenuScreen() {
       {/* Left: hero standing in the clearing */}
       <View style={[styles.left, { paddingLeft: Math.max(insets.left, 24) }]}>
         {/* Offset into the clearing (in front of the path, not the tree trunk). */}
-        <MenuHero height={150} />
+        <PlayerSprite state="idle" facing="right" height={150} />
       </View>
 
       {/* Right: minimal menu */}
