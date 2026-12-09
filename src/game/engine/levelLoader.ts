@@ -13,6 +13,7 @@ export interface LoadedLevel {
   platforms: Platform[];
   coins: Collectible[];
   stars: Collectible[];
+  potions: Collectible[];
   hazards: Hazard[];
   parTimeSec?: number;
 }
@@ -34,6 +35,7 @@ export function loadLevel(data: LevelData): LoadedLevel {
     platforms: data.platforms.map(box),
     coins: data.coins.map(point),
     stars: data.stars.map(point),
+    potions: (data.potions ?? []).map(point),
     hazards: data.hazards.map(box),
     parTimeSec: data.parTimeSec,
   };
@@ -45,7 +47,7 @@ export function validateLevel(data: LevelData): void {
   const problems: string[] = [];
   if (data.schema !== 1) problems.push(`unsupported schema ${String(data.schema)}`);
   const ids = new Set<string>();
-  for (const item of [...data.platforms, ...data.coins, ...data.stars, ...data.hazards]) {
+  for (const item of [...data.platforms, ...data.coins, ...data.stars, ...(data.potions ?? []), ...data.hazards]) {
     if (ids.has(item.id)) problems.push(`duplicate id "${item.id}"`);
     ids.add(item.id);
   }

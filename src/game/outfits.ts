@@ -1,3 +1,4 @@
+import { IMAGES } from '../assets';
 import { HERO_SHEET, HERO_SHEET_HD, type SpriteSheetDef } from './sprites/heroSprite';
 
 /**
@@ -23,15 +24,17 @@ export interface OutfitDef {
   uiSheet?: SpriteSheetDef;
   /** False while the outfit still uses the fallback sprite sheet. */
   hasArt: boolean;
+  /** Framed portrait card shown in the shop (from the UI sheet). */
+  portrait?: number;
 }
 
 export const DEFAULT_OUTFIT_ID = 'default';
 
 export const OUTFITS: readonly OutfitDef[] = [
   { id: DEFAULT_OUTFIT_ID, name: 'Classic', price: 0, sheet: HERO_SHEET, uiSheet: HERO_SHEET_HD, hasArt: true },
-  { id: 'forest_hoodie', name: 'Forest Hoodie', price: 50, sheet: HERO_SHEET, uiSheet: HERO_SHEET_HD, hasArt: false },
-  { id: 'adventurer', name: 'Adventurer', price: 100, sheet: HERO_SHEET, uiSheet: HERO_SHEET_HD, hasArt: false },
-  { id: 'winter_jacket', name: 'Winter Jacket', price: 150, sheet: HERO_SHEET, uiSheet: HERO_SHEET_HD, hasArt: false },
+  { id: 'forest_hoodie', name: 'Forest Hoodie', price: 50, sheet: HERO_SHEET, uiSheet: HERO_SHEET_HD, hasArt: false, portrait: IMAGES.cardForestHoodie },
+  { id: 'adventurer', name: 'Adventurer', price: 100, sheet: HERO_SHEET, uiSheet: HERO_SHEET_HD, hasArt: false, portrait: IMAGES.cardAdventurer },
+  { id: 'winter_jacket', name: 'Winter Jacket', price: 150, sheet: HERO_SHEET, uiSheet: HERO_SHEET_HD, hasArt: false, portrait: IMAGES.cardWinterJacket },
 ];
 
 /** Unknown ids (e.g. from an old save) fall back to the default outfit. */

@@ -1,7 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { Image } from 'expo-image';
-import { IMAGES } from '../../assets';
 import { memo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +8,7 @@ import type { HudState } from '../../game/hooks/useGameEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { numberText } from '../../theme/fonts';
 import type { InputState } from '../../types/game';
+import { GameIcon } from '../ui/GameIcon';
 import type { IconName } from '../ui/GlassButton';
 import { ControlButton } from './ControlButton';
 import { HUD, HudGlass } from './HudGlass';
@@ -77,21 +76,15 @@ export const GameHUD = memo(function GameHUD({ hud, levelId, totalStars, input, 
             <View pointerEvents="none" style={styles.statsGloss} />
             <View style={styles.row}>
               {Array.from({ length: PLAYER.startLives }, (_, i) => (
-                <Image
-                  key={i}
-                  source={IMAGES.heart}
-                  style={[styles.heart, i >= hud.lives && styles.heartLost]}
-                  tintColor={i < hud.lives ? undefined : '#3E4A44'}
-                  contentFit="contain"
-                />
+                <GameIcon key={i} name="heart" size={26} empty={i >= hud.lives} />
               ))}
             </View>
             <View style={styles.row}>
-              <Image source={IMAGES.coin} style={styles.coinIcon} contentFit="contain" />
+              <GameIcon name="coin" size={26} />
               <Text style={styles.statText}>x{hud.coins}</Text>
             </View>
             <View style={styles.row}>
-              <Image source={IMAGES.star} style={styles.starIcon} contentFit="contain" />
+              <GameIcon name="star" size={27} />
               <Text style={styles.statText}>
                 {hud.stars}/{totalStars}
               </Text>
@@ -183,10 +176,6 @@ const styles = StyleSheet.create({
     backgroundColor: HUD.gloss,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  heart: { width: 28, height: 25 },
-  heartLost: { opacity: 0.7 },
-  coinIcon: { width: 24, height: 27 },
-  starIcon: { width: 28, height: 27 },
   statText: {
     color: HUD.text,
     fontSize: 22,

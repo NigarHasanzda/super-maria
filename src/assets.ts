@@ -12,9 +12,16 @@ export const IMAGES = {
   heroSheetHd: require('../assets/sprites/hero_hd.png'),
   /** Forest tileset packed by scripts/extract-tileset.py (rects in src/game/tileAtlas.json). */
   tileAtlas: require('../assets/tiles/atlas.png'),
-  coin: require('../assets/tiles/coin.png'),
-  star: require('../assets/tiles/star.png'),
-  heart: require('../assets/tiles/heart.png'),
+  // UI pieces cut from assets/sprites/detail-home.png by scripts/extract-ui.py
+  coin: require('../assets/ui/coin.png'),
+  star: require('../assets/ui/star.png'),
+  heart: require('../assets/ui/heart.png'),
+  potion: require('../assets/ui/potion.png'),
+  chestClosed: require('../assets/ui/chest_closed.png'),
+  chestOpen: require('../assets/ui/chest_open.png'),
+  cardForestHoodie: require('../assets/ui/card_forest_hoodie.png'),
+  cardAdventurer: require('../assets/ui/card_adventurer.png'),
+  cardWinterJacket: require('../assets/ui/card_winter_jacket.png'),
 } as const;
 
 export const PRELOAD: number[] = Object.values(IMAGES);

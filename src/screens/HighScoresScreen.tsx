@@ -1,6 +1,6 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { glassStyle } from '../components/ui/GlassButton';
+import { GameIcon } from '../components/ui/GameIcon';
 import { ScreenShell } from '../components/ui/ScreenShell';
 import { LEVELS } from '../levels';
 import { useGameStore } from '../store/useGameStore';
@@ -23,12 +23,7 @@ export function HighScoresScreen() {
               </Text>
               <View style={styles.stars}>
                 {[0, 1, 2].map((i) => (
-                  <MaterialCommunityIcons
-                    key={i}
-                    name={i < (p?.bestStars ?? 0) ? 'star' : 'star-outline'}
-                    size={16}
-                    color={i < (p?.bestStars ?? 0) ? colors.star : colors.textMuted}
-                  />
+                  <GameIcon key={i} name="star" size={18} empty={i >= (p?.bestStars ?? 0)} />
                 ))}
               </View>
               <Text style={styles.value}>{formatTime(p?.bestTimeMs ?? null)}</Text>

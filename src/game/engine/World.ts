@@ -17,6 +17,7 @@ export class World {
   readonly prevPos: Vec2 = { x: 0, y: 0 };
   readonly collectedCoins = new Set<string>();
   readonly collectedStars = new Set<string>();
+  readonly collectedPotions = new Set<string>();
   status: GameStatus = 'playing';
   elapsedMs = 0;
 
@@ -222,6 +223,17 @@ export class World {
       if (!this.collectedStars.has(s.id) && Math.abs(s.x - cx) < rx && Math.abs(s.y - cy) < ry) {
         this.collectedStars.add(s.id);
         this.events.push({ type: 'star', id: s.id });
+      }
+    }
+    // A potion only gets used up when it actually heals.
+    if (p.lives < PLAYER.startLives) {
+      for (const h of this.level.potions) {
+        if (!this.collectedPotions.has(h.id) && Math.abs(h.x - cx) < rx && Math.abs(h.y - cy) < ry) {
+          this.collectedPotions.add(h.id);
+          p.lives += 1;
+          this.events.push({ type: 'potion', id: h.id, livesLeft: p.lives });
+          break;
+        }
       }
     }
   }

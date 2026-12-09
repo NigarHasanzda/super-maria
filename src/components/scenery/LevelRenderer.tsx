@@ -145,6 +145,7 @@ type Pulse = Readonly<SharedValue<{ scale: number }[]>>;
 
 /** Coin spinning around its vertical axis (shared spin transform, own pivot). */
 const COIN_H = 26;
+const POTION_H = 30;
 const STAR_H = 30;
 
 const Coin = memo(function Coin({ x, y, spin, image }: { x: number; y: number; spin: Spin; image: SkImage | null }) {
@@ -239,6 +240,9 @@ export const LevelRenderer = memo(function LevelRenderer({ level, collected, clo
   const atlas = useImage(IMAGES.tileAtlas);
   const coinImg = useImage(IMAGES.coin);
   const starImg = useImage(IMAGES.star);
+  const potionImg = useImage(IMAGES.potion);
+  // Potions float up and down so they read as a pickup.
+  const float = useDerivedValue(() => [{ translateY: Math.sin((clockMs.value / 900) * Math.PI) * 3 }]);
   const bottom = viewBottom(level);
   const tiles = useMemo(() => buildTileLayout(level), [level]);
   // Fallback art, only built if the atlas isn't decoded yet.
@@ -278,6 +282,20 @@ export const LevelRenderer = memo(function LevelRenderer({ level, collected, clo
       {level.coins.map((c) =>
         collected.has(c.id) ? null : <Coin key={c.id} x={c.x} y={c.y} spin={spin} image={coinImg} />,
       )}
+      {potionImg ? (
+        <Group transform={float}>
+          {level.potions.map((h) =>
+            collected.has(h.id) ? null : (
+              <Group key={h.id}>
+                <Circle cx={h.x} cy={h.y} r={17}>
+                  <RadialGradient c={vec(h.x, h.y)} r={17} colors={['rgba(255,120,130,0.45)', 'rgba(255,120,130,0)']} />
+                </Circle>
+                <Image image={potionImg} x={h.x - (POTION_H * 167) / 241 / 2} y={h.y - POTION_H / 2} width={(POTION_H * 167) / 241} height={POTION_H} sampling={SMOOTH} />
+              </Group>
+            ),
+          )}
+        </Group>
+      ) : null}
       {level.stars.map((s) =>
         collected.has(s.id) ? null : <StarShape key={s.id} x={s.x} y={s.y} pulse={pulse} glow={glow} image={starImg} />,
       )}

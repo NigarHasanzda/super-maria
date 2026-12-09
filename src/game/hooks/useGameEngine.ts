@@ -81,6 +81,10 @@ export function useGameEngine(
             AudioManager.play('star');
             hudChanged = pickup = true;
             break;
+          case 'potion':
+            AudioManager.play('star');
+            hudChanged = pickup = true;
+            break;
           case 'hurt':
             AudioManager.play('hurt');
             hudChanged = true;
@@ -101,7 +105,7 @@ export function useGameEngine(
             break;
         }
       }
-      if (pickup) setCollected(new Set([...world.collectedCoins, ...world.collectedStars]));
+      if (pickup) setCollected(new Set([...world.collectedCoins, ...world.collectedStars, ...world.collectedPotions]));
       if (hudChanged) {
         setHud({
           lives: world.player.lives,

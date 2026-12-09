@@ -14,7 +14,6 @@ level draws with a single Skia <Atlas> call. src/game/tileAtlas.json holds
 each sprite's rect and, for tiles/islands, the row where the solid body
 starts (grass blades poke above it). Ground tiles are normalized to a
 125x125 body and their edges extruded into the padding (no seams).
-HUD icons (heart/coin/star) are also saved as separate PNGs.
 """
 import json
 from collections import deque
@@ -29,7 +28,8 @@ META = ROOT / 'src/game/tileAtlas.json'
 TILE = 125
 ATLAS_W = 2048
 PAD = 6
-SEPARATE = {'heart', 'coin', 'star'}
+# HUD/collectible icons now come from the UI sheet (scripts/extract-ui.py).
+SEPARATE: set = set()
 
 # Boxes in the 2576-px-wide preview coordinates (scaled to the real sheet below).
 BOXES = {

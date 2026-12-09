@@ -55,6 +55,8 @@ export interface LevelData {
   platforms: Platform[];
   coins: Collectible[];
   stars: Collectible[];
+  /** Heart potions: restore one lost life (left in place while at full health). */
+  potions?: Collectible[];
   hazards: Hazard[];
   /** Optional par time used for scoring bonus. */
   parTimeSec?: number;
@@ -100,6 +102,7 @@ export type GameStatus = 'playing' | 'paused' | 'won' | 'lost';
 export type GameEvent =
   | { type: 'coin'; id: string }
   | { type: 'star'; id: string }
+  | { type: 'potion'; id: string; livesLeft: number }
   | { type: 'jump' }
   | { type: 'hurt'; livesLeft: number }
   | { type: 'win' }

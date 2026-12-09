@@ -1,8 +1,8 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { colors } from '../../theme/colors';
+import { GameIcon } from '../ui/GameIcon';
 import { GlassButton, GlassIconButton, glassStyle } from '../ui/GlassButton';
 
 /**
@@ -48,12 +48,7 @@ export function LevelCompleteModal(props: {
     <GameModal title="Level Complete!">
       <View style={styles.row}>
         {Array.from({ length: props.totalStars }, (_, i) => (
-          <MaterialCommunityIcons
-            key={i}
-            name={i < props.stars ? 'star' : 'star-outline'}
-            size={40}
-            color={i < props.stars ? colors.star : colors.textMuted}
-          />
+          <GameIcon key={i} name="star" size={44} empty={i >= props.stars} />
         ))}
       </View>
       <Text style={styles.score}>{props.score}</Text>

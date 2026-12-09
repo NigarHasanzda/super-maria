@@ -2,6 +2,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ScreenShell } from '../components/ui/ScreenShell';
+import { GameIcon } from '../components/ui/GameIcon';
 import { GlassIconButton, glassStyle } from '../components/ui/GlassButton';
 import { LEVELS } from '../levels';
 import { useGameStore } from '../store/useGameStore';
@@ -37,12 +38,7 @@ export function LevelSelectScreen() {
                   <Text style={styles.number}>{level.id}</Text>
                   <View style={styles.stars}>
                     {[0, 1, 2].map((i) => (
-                      <MaterialCommunityIcons
-                        key={i}
-                        name={i < stars ? 'star' : 'star-outline'}
-                        size={14}
-                        color={i < stars ? colors.star : colors.textMuted}
-                      />
+                      <GameIcon key={i} name="star" size={16} empty={i >= stars} />
                     ))}
                   </View>
                 </>

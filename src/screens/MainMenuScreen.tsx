@@ -1,4 +1,3 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { useState } from 'react';
@@ -8,6 +7,7 @@ import { IMAGES } from '../assets';
 import { DailyRewardChest } from '../components/menu/DailyRewardChest';
 import { SettingsModal } from '../components/modals/SettingsModal';
 import { PlayerSprite } from '../components/sprite/PlayerSprite';
+import { GameIcon } from '../components/ui/GameIcon';
 import { GlassIconButton, glassStyle } from '../components/ui/GlassButton';
 import { SIGN_GRID, SignPost, WoodSign } from '../components/ui/WoodSign';
 import { selectTotalStars, useGameStore } from '../store/useGameStore';
@@ -86,10 +86,10 @@ export function MainMenuScreen() {
 
       {/* Top-left: coins + stars */}
       <View style={[styles.badge, glassStyle.surface, { left: edgeL, top: edgeT }]} accessibilityLabel={`${totalCoins} coins, ${totalStars} stars`}>
-        <View style={styles.coinDot} />
+        <GameIcon name="coin" size={22} />
         <Text style={styles.badgeText}>{totalCoins}</Text>
         <View style={styles.sep} />
-        <MaterialCommunityIcons name="star" size={18} color={colors.star} />
+        <GameIcon name="star" size={22} />
         <Text style={styles.badgeText}>{totalStars}</Text>
       </View>
 
@@ -104,7 +104,7 @@ export function MainMenuScreen() {
 
       {/* Bottom-left: daily reward */}
       <View style={[styles.abs, { left: edgeL, bottom: Math.max(insets.bottom, 12) }]}>
-        <DailyRewardChest px={Math.max(3, Math.round(H / 110))} />
+        <DailyRewardChest size={Math.round(Math.min(Math.max(H * 0.2, 64), 120))} />
       </View>
 
       <SettingsModal visible={settingsOpen} onClose={() => setSettingsOpen(false)} />
@@ -128,6 +128,5 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   sep: { width: 1, height: 18, backgroundColor: colors.glassBorder, marginHorizontal: 4 },
-  coinDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: colors.coin, borderWidth: 2, borderColor: colors.coinShade },
   badgeText: { color: colors.iconOffWhite, fontSize: 17, ...numberText },
 });

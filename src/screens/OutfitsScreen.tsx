@@ -1,7 +1,9 @@
 import * as Haptics from 'expo-haptics';
+import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { GameIcon } from '../components/ui/GameIcon';
 import { glassStyle } from '../components/ui/GlassButton';
 import { ScreenShell } from '../components/ui/ScreenShell';
 import { PlayerSprite, type PlayerSpriteState } from '../components/sprite/PlayerSprite';
@@ -51,7 +53,7 @@ export function OutfitsScreen() {
       title="OUTFITS"
       right={
         <View style={[styles.wallet, glassStyle.surface]} accessibilityLabel={`${coins} coins`}>
-          <View style={styles.coinDot} />
+          <GameIcon name="coin" size={22} />
           <Text style={styles.walletText}>{coins}</Text>
         </View>
       }
@@ -59,12 +61,9 @@ export function OutfitsScreen() {
       <View style={styles.body}>
         {/* Left: live preview */}
         <View style={[styles.preview, glassStyle.surface]}>
-          <View style={styles.previewStage}>
-            <View style={[styles.shadow, { width: H * 0.2, height: H * 0.035 }]} />
-            <PlayerSprite state={PREVIEW_CYCLE[pose]} facing="right" height={H * 0.46} outfitId={selected.id} />
-          </View>
+          <Portrait outfit={selected} height={H * 0.52} pose={PREVIEW_CYCLE[pose]} />
           <Text style={styles.previewName}>{selected.name}</Text>
-          {!selected.hasArt ? <Text style={styles.soon}>Outfit art coming soon</Text> : null}
+          {!selected.hasArt ? <Text style={styles.soon}>In-game look coming soon</Text> : null}
         </View>
 
         {/* Right: catalog */}
@@ -84,6 +83,29 @@ export function OutfitsScreen() {
         </ScrollView>
       </View>
     </ScreenShell>
+  );
+}
+
+/** Portrait aspect of the framed cards in the UI sheet. */
+const CARD_ASPECT = 195 / 320;
+
+/**
+ * Framed portrait: the illustrated card when the outfit has one, otherwise
+ * the live sprite in a matching wooden frame (the Classic look).
+ */
+function Portrait({ outfit, height, pose }: { outfit: OutfitDef; height: number; pose: PlayerSpriteState }) {
+  const width = Math.round(height * CARD_ASPECT);
+  if (outfit.portrait) {
+    return <Image source={outfit.portrait} style={{ width, height }} contentFit="contain" accessible={false} />;
+  }
+  const border = Math.max(3, Math.round(height * 0.035));
+  return (
+    <View style={[styles.frame, { width, height, borderWidth: border, borderRadius: border * 1.5 }]}>
+      <View style={[styles.frameInner, { margin: border * 0.6, borderRadius: border }]}>
+        <View style={[styles.frameShadow, { width: width * 0.55, height: height * 0.05, bottom: height * 0.09 }]} />
+        <PlayerSprite state={pose} facing="right" height={height * 0.78} outfitId={outfit.id} />
+      </View>
+    </View>
   );
 }
 
@@ -122,7 +144,7 @@ function OutfitCard({
         accessibilityLabel={`Preview ${outfit.name}, ${owned ? 'owned' : `${outfit.price} coins`}`}
         style={styles.cardSelect}
       >
-        <PlayerSprite state="idle" facing="right" height={58} outfitId={outfit.id} />
+        <Portrait outfit={outfit} height={74} pose="idle" />
         <View style={styles.cardInfo}>
           <Text style={styles.cardName} numberOfLines={1}>
             {outfit.name}
@@ -131,7 +153,7 @@ function OutfitCard({
             <Text style={styles.ownedText}>Owned</Text>
           ) : (
             <View style={styles.priceRow}>
-              <View style={styles.coinDotSmall} />
+              <GameIcon name="coin" size={15} style={affordable ? undefined : styles.faded} />
               <Text style={[styles.price, !affordable && styles.priceShort]}>{outfit.price}</Text>
             </View>
           )}
@@ -156,8 +178,17 @@ function OutfitCard({
 const styles = StyleSheet.create({
   body: { flex: 1, flexDirection: 'row', gap: 16, paddingBottom: 12 },
   preview: { width: '34%', borderRadius: 20, alignItems: 'center', justifyContent: 'center', paddingVertical: 10 },
-  previewStage: { alignItems: 'center', justifyContent: 'flex-end' },
-  shadow: { position: 'absolute', bottom: -6, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.3)' },
+  frame: { backgroundColor: '#8A5A31', borderColor: '#5E3B1F', overflow: 'hidden' },
+  frameInner: {
+    flex: 1,
+    backgroundColor: '#EFE3C8',
+    borderWidth: 1.5,
+    borderColor: '#D9C6A0',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
+  },
+  frameShadow: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(60, 40, 20, 0.22)' },
   previewName: { color: colors.iconOffWhite, fontFamily: fonts.pixelBold, fontSize: 20, marginTop: 12 },
   soon: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
   catalog: { flex: 1 },
@@ -171,6 +202,7 @@ const styles = StyleSheet.create({
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   price: { color: colors.coin, fontSize: 14, ...numberText },
   priceShort: { color: colors.textMuted },
+  faded: { opacity: 0.5 },
   btn: { height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
   btnBuy: { backgroundColor: 'rgba(244, 207, 74, 0.25)', borderColor: colors.coin },
   btnEquip: { backgroundColor: 'rgba(93, 176, 79, 0.3)', borderColor: colors.grass },
@@ -189,6 +221,4 @@ const styles = StyleSheet.create({
   },
   wallet: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 20 },
   walletText: { color: colors.iconOffWhite, fontSize: 17, ...numberText },
-  coinDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: colors.coin, borderWidth: 2, borderColor: colors.coinShade },
-  coinDotSmall: { width: 11, height: 11, borderRadius: 6, backgroundColor: colors.coin, borderWidth: 1.5, borderColor: colors.coinShade },
 });
