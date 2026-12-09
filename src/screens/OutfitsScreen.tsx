@@ -33,6 +33,15 @@ export function OutfitsScreen() {
     return () => clearInterval(t);
   }, []);
 
+  /** Tapping a card previews it; an owned outfit is worn right away. */
+  const onSelect = (o: OutfitDef) => {
+    setSelectedId(o.id);
+    if (owned.includes(o.id) && o.id !== equipped) {
+      equip(o.id);
+      if (haptics) Haptics.selectionAsync().catch(() => {});
+    }
+  };
+
   const onAction = (o: OutfitDef) => {
     setSelectedId(o.id);
     if (owned.includes(o.id)) {
@@ -61,7 +70,8 @@ export function OutfitsScreen() {
       <View style={styles.body}>
         {/* Left: live preview */}
         <View style={[styles.preview, glassStyle.surface]}>
-          <Portrait outfit={selected} height={H * 0.52} pose={PREVIEW_CYCLE[pose]} />
+          {/* Live, animated Maria wearing the selected outfit (same art as in-game). */}
+          <Portrait outfit={selected} height={H * 0.52} pose={PREVIEW_CYCLE[pose]} live />
           <Text style={styles.previewName}>{selected.name}</Text>
           {!selected.hasArt ? <Text style={styles.soon}>In-game look coming soon</Text> : null}
         </View>
@@ -76,7 +86,7 @@ export function OutfitsScreen() {
               owned={owned.includes(o.id)}
               equipped={o.id === equipped}
               affordable={coins >= o.price}
-              onSelect={() => setSelectedId(o.id)}
+              onSelect={() => onSelect(o)}
               onAction={() => onAction(o)}
             />
           ))}
@@ -93,9 +103,20 @@ const CARD_ASPECT = 195 / 320;
  * Framed portrait: the illustrated card when the outfit has one, otherwise
  * the live sprite in a matching wooden frame (the Classic look).
  */
-function Portrait({ outfit, height, pose }: { outfit: OutfitDef; height: number; pose: PlayerSpriteState }) {
+function Portrait({
+  outfit,
+  height,
+  pose,
+  live = false,
+}: {
+  outfit: OutfitDef;
+  height: number;
+  pose: PlayerSpriteState;
+  /** Always show the animated sprite (in the wooden frame), even if a portrait exists. */
+  live?: boolean;
+}) {
   const width = Math.round(height * CARD_ASPECT);
-  if (outfit.portrait) {
+  if (outfit.portrait && !live) {
     return <Image source={outfit.portrait} style={{ width, height }} contentFit="contain" accessible={false} />;
   }
   const border = Math.max(3, Math.round(height * 0.035));

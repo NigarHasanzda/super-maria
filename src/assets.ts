@@ -22,6 +22,13 @@ export const IMAGES = {
   cardForestHoodie: require('../assets/ui/card_forest_hoodie.png'),
   cardAdventurer: require('../assets/ui/card_adventurer.png'),
   cardWinterJacket: require('../assets/ui/card_winter_jacket.png'),
+  // Outfit sheets: imported from assets/sprites/*-clothes.png by scripts/import-sprite-sheet.py
+  outfitForestHoodie: require('../assets/sprites/outfits/forest_hoodie.png'),
+  outfitForestHoodieHd: require('../assets/sprites/outfits/forest_hoodie_hd.png'),
+  outfitAdventurer: require('../assets/sprites/outfits/adventurer.png'),
+  outfitAdventurerHd: require('../assets/sprites/outfits/adventurer_hd.png'),
+  outfitWinterJacket: require('../assets/sprites/outfits/winter_jacket.png'),
+  outfitWinterJacketHd: require('../assets/sprites/outfits/winter_jacket_hd.png'),
 } as const;
 
 export const PRELOAD: number[] = Object.values(IMAGES);

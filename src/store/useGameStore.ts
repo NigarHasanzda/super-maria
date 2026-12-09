@@ -123,7 +123,8 @@ export const useGameStore = create<GameStore>()(
         const s = get();
         if (s.ownedOutfits.includes(id)) return 'owned';
         if (s.totalCoins < outfit.price) return 'insufficient';
-        set({ totalCoins: s.totalCoins - outfit.price, ownedOutfits: [...s.ownedOutfits, id] });
+        // Buying puts it on straight away.
+        set({ totalCoins: s.totalCoins - outfit.price, ownedOutfits: [...s.ownedOutfits, id], equippedOutfit: id });
         return 'bought';
       },
 

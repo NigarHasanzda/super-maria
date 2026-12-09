@@ -66,6 +66,8 @@ export function PlayerSprite({ state, facing, height = 64, outfitId, style }: Pl
     <View style={[{ width, height }, style]}>
       <Canvas style={{ width, height }}>
         <SpriteAnimator
+          // Remount per outfit so the new sheet image is loaded, never the previous one.
+          key={outfit.id}
           sheet={sheet}
           scale={scale}
           x={zero}

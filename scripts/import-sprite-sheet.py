@@ -33,16 +33,21 @@ def parse_args():
     p.add_argument('input', nargs='?', default=str(ROOT / 'assets/sprites/maria.png'))
     p.add_argument('--height', type=int, default=56, help='standing character height in game px')
     p.add_argument('--bg-max', type=int, default=28, help='max channel value treated as background black')
+    p.add_argument('--bg-light', action='store_true',
+                   help='background is near-white instead of near-black (uses --bg-max as distance from 255)')
     p.add_argument('--name', default='hero',
                    help="output name: 'hero' (Maria's default) or an outfit id, e.g. forest_hoodie")
     return p.parse_args()
 
 
-def background_mask(img: Image.Image, bg_max: int) -> bytearray:
-    """Flood-fill near-black pixels connected to the image border."""
+def background_mask(img: Image.Image, bg_max: int, light: bool = False) -> bytearray:
+    """Flood-fill near-black (or near-white with light=True) pixels connected to the border."""
     w, h = img.size
     data = img.getdata()
-    is_dark = bytearray(1 if max(c[0], c[1], c[2]) <= bg_max else 0 for c in data)
+    if light:
+        is_dark = bytearray(1 if min(c[0], c[1], c[2]) >= 255 - bg_max else 0 for c in data)
+    else:
+        is_dark = bytearray(1 if max(c[0], c[1], c[2]) <= bg_max else 0 for c in data)
     # Already-transparent pixels are background wherever they are.
     bg = bytearray(1 if c[3] < 128 else 0 for c in data)
     q: deque[int] = deque()
@@ -127,7 +132,7 @@ def main():
     w, h = src.size
     print(f'input {args.input} ({w}×{h})')
 
-    bg = background_mask(src, args.bg_max)
+    bg = background_mask(src, args.bg_max, args.bg_light)
     opaque = bytearray(0 if bg[i] else 1 for i in range(w * h))
     drop_small_components(opaque, w, h)
 
@@ -143,8 +148,12 @@ def main():
     for (y0, y1), expected in zip(bands, EXPECTED_ROWS):
         col_counts = [sum(opaque[y * w + x] for y in range(y0, y1 + 1)) for x in range(w)]
         cols = [s for s in segments(col_counts, FRAME_GAP) if s[1] - s[0] > 20]
+        if not cols:
+            raise SystemExit(f'row at y={y0}: no frames found')
         if len(cols) < expected:
-            raise SystemExit(f'row at y={y0}: expected {expected} frames, found {len(cols)}')
+            # Short row (e.g. jump drawn with 3 poses): repeat the last pose.
+            print(f'row at y={y0}: {len(cols)}/{expected} frames, repeating the last one')
+            cols = cols + [cols[-1]] * (expected - len(cols))
         cols = force_count(cols, expected)
         boxes = []
         for x0, x1 in cols:
